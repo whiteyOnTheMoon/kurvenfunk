@@ -1,15 +1,23 @@
 import type { ExecutionContext } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 
+import { IpLimited, type IpLimitCategory } from './ip-limited.decorator';
 import type { TemporaryIpBlockService } from './temporary-ip-block.service';
 import { TemporaryIpBlockGuard } from './temporary-ip-block.guard';
 
 const now = new Date('2026-11-08T10:00:00.000Z');
 
-function context(method = 'POST', originalUrl = '/api/v1/articles/id/comments'): ExecutionContext {
+function context(method = 'POST', category: IpLimitCategory | null = 'comments'): ExecutionContext {
+  const request = { method, originalUrl: '/irrelevant-for-classification' } as Request;
+  class RouteController {}
+  const handler = (): void => undefined;
+  if (category) IpLimited(category)(handler);
   return {
-    switchToHttp: () => ({ getRequest: () => ({ method, originalUrl }) as Request }),
+    switchToHttp: () => ({ getRequest: () => request }),
+    getHandler: () => handler,
+    getClass: () => RouteController,
   } as unknown as ExecutionContext;
 }
 
@@ -28,6 +36,7 @@ function setup(enabled = true) {
     trustedIp,
     blocks as unknown as TemporaryIpBlockService,
     config as ConfigService,
+    new Reflector(),
   );
   return { guard, trustedIp, blocks };
 }
@@ -82,9 +91,7 @@ describe('Task 183 fail-closed temporary IP guard', () => {
 
   it('does not affect unrelated moderation routes', async () => {
     const { guard, blocks } = setup();
-    await expect(
-      guard.canActivate(context('POST', '/api/v1/moderation/limited-sanctions')),
-    ).resolves.toBe(true);
+    await expect(guard.canActivate(context('POST', null))).resolves.toBe(true);
     expect(blocks.findActive).not.toHaveBeenCalled();
   });
 });

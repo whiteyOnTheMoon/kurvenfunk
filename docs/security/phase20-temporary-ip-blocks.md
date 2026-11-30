@@ -16,9 +16,11 @@ Klartext-IP, keine Secrets, keine automatischen permanenten Blocks.
 
 ## Durchsetzung
 
-`TemporaryIpBlockGuard` prüft ausschließlich mit
-`classifyIpLimitedWrite` erfasste API-Schreibaktionen: Kommentare,
-Forum/Threads/Posts, Stimmen und Reports. Er vertraut nur dem über den
+`TemporaryIpBlockGuard` prüft ausschließlich mit `@IpLimited(...)`
+gekennzeichnete API-Schreibaktionen: Kommentare, Forum/Threads/Posts, Stimmen
+und Reports. Die Kategorie stammt aus den Metadaten des aufgelösten
+Route-Handlers, nie aus der Request-URL (Groß-/Kleinschreibung umgeht daher
+keine Sperre). Er vertraut nur dem über den
 TCP-Peer verifizierten Cloudflare-Header. Er gleicht aktive und als vorherige
 Version behaltene HMAC-Schlüssel ab.
 

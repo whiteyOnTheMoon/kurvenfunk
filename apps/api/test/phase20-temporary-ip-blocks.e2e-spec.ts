@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
 import { Controller, Get, type INestApplication, Post } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import Redis from 'ioredis';
 import request from 'supertest';
@@ -12,12 +12,14 @@ import type { App } from 'supertest/types';
 import type { DatabaseService as WorkerDatabaseService } from '../../worker/src/database/database.service';
 import { SanctionExpirationService } from '../../worker/src/services/sanction-expiration.service';
 import { IpIdentityService } from '../src/modules/bans/ip-identity.service';
+import { IpLimited } from '../src/modules/bans/ip-limited.decorator';
 import { AUTO_ESCALATION_LUA } from '../src/modules/bans/ip-rate-limit.guard';
 import { TemporaryIpBlockGuard } from '../src/modules/bans/temporary-ip-block.guard';
 import { TemporaryIpBlockService } from '../src/modules/bans/temporary-ip-block.service';
 import type { TrustedClientIpService } from '../src/modules/bans/trusted-client-ip.service';
 
 @Controller('api/v1/articles/:id/comments')
+@IpLimited('comments')
 class DisposableCommentController {
   @Get()
   list() {
@@ -69,7 +71,7 @@ describe('Task 183 isolated temporary IP block lifecycle and HTTP enforcement', 
     const trustedIp = {
       fromRequest: () => Promise.resolve(address),
     } as unknown as TrustedClientIpService;
-    const guard = new TemporaryIpBlockGuard(trustedIp, service, config);
+    const guard = new TemporaryIpBlockGuard(trustedIp, service, config, new Reflector());
     const moduleRef = await Test.createTestingModule({
       controllers: [DisposableCommentController],
       providers: [{ provide: APP_GUARD, useValue: guard }],

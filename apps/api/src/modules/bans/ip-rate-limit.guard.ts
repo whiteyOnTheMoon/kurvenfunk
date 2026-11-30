@@ -9,20 +9,14 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import Redis from 'ioredis';
 
 import { IpIdentityService } from './ip-identity.service';
+import { IP_RATE_LIMITS, ipLimitCategoryFor } from './ip-limited.decorator';
 import { TemporaryIpBlockService } from './temporary-ip-block.service';
 import { TrustedClientIpService } from './trusted-client-ip.service';
-
-export const IP_RATE_LIMITS = {
-  comments: 30,
-  forum: 30,
-  reports: 10,
-} as const;
-
-type WriteCategory = keyof typeof IP_RATE_LIMITS;
 
 const RATE_WINDOW_MS = 60_000;
 
@@ -50,27 +44,6 @@ export const AUTO_ESCALATION_LUA = [
 const AUTO_ESCALATION_WINDOW_MS = 30 * 60_000;
 const AUTO_ESCALATION_TTL_SEC = 30 * 60;
 
-export function classifyIpLimitedWrite(method: string, url: string): WriteCategory | null {
-  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return null;
-  const path = url.split('?', 1)[0] ?? '';
-  if (!path.startsWith('/api/v1/')) return null;
-
-  // Reports have priority over their comment-parent path.
-  if (method === 'POST' && /^\/api\/v1\/comments\/[^/]+\/reports$/u.test(path)) {
-    return 'reports';
-  }
-  if (/^\/api\/v1\/articles\/[^/]+\/comments(?:\/|$)/u.test(path)) {
-    return 'comments';
-  }
-  if (/^\/api\/v1\/comments\/[^/]+\/votes$/u.test(path)) {
-    return 'comments';
-  }
-  if (/^\/api\/v1\/(?:forums|threads|posts)(?:\/|$)/u.test(path)) {
-    return 'forum';
-  }
-  return null;
-}
-
 function unavailable(): ServiceUnavailableException {
   return new ServiceUnavailableException({
     code: 'IP_RATE_LIMIT_UNAVAILABLE',
@@ -95,6 +68,7 @@ export class IpRateLimitGuard implements CanActivate, OnModuleDestroy {
     private readonly identity: IpIdentityService,
     private readonly trustedIp: TrustedClientIpService,
     config: ConfigService,
+    private readonly reflector: Reflector,
     @Optional() private readonly temporaryBlocks?: TemporaryIpBlockService,
   ) {
     this.enabled = config.get<string>('IP_RATE_LIMIT_ENABLED', 'false') === 'true';
@@ -122,7 +96,7 @@ export class IpRateLimitGuard implements CanActivate, OnModuleDestroy {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (!this.enabled) return true;
     const request = context.switchToHttp().getRequest<Request>();
-    const category = classifyIpLimitedWrite(request.method, request.originalUrl);
+    const category = ipLimitCategoryFor(this.reflector, context, request.method);
     if (!category) return true;
 
     const address = await this.trustedIp.fromRequest(request);

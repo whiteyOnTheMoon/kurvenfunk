@@ -8,11 +8,13 @@ import {
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthenticatedRequest } from '../auth/auth.types';
+import { IpLimited } from '../bans/ip-limited.decorator';
 import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { ForumsService } from './forums.service';
 
 @Controller('forums')
+@IpLimited('forum')
 export class ForumsController {
   constructor(private readonly forumsService: ForumsService) {}
 

@@ -14,6 +14,7 @@ import {
   type CreateForumThreadInput,
 } from '@kurvenfunk/validation';
 
+import { IpLimited } from '../bans/ip-limited.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { AuthenticatedRequest } from '../auth/auth.types';
 import { PERMISSIONS } from '../permissions/permissions.constants';
@@ -21,6 +22,7 @@ import { RequirePermissions } from '../permissions/require-permissions.decorator
 import { ForumThreadsService } from './forum-threads.service';
 
 @Controller('forums/by-slug/:forumSlug/threads')
+@IpLimited('forum')
 export class ForumThreadsController {
   constructor(private readonly threadsService: ForumThreadsService) {}
 

@@ -1,10 +1,12 @@
 import { ServiceUnavailableException, type ExecutionContext } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import Redis from 'ioredis';
 
 import type { IpIdentityService } from './ip-identity.service';
-import { classifyIpLimitedWrite, IpRateLimitGuard, IP_RATE_LIMITS } from './ip-rate-limit.guard';
+import { IpLimited, IP_RATE_LIMITS, type IpLimitCategory } from './ip-limited.decorator';
+import { IpRateLimitGuard } from './ip-rate-limit.guard';
 
 const redisEval = jest.fn<(...args: unknown[]) => Promise<number>>().mockResolvedValue(1);
 const redisDisconnect = jest.fn();
@@ -18,10 +20,15 @@ jest.mock('ioredis', () => ({
   })),
 }));
 
-function context(method: string, originalUrl: string): ExecutionContext {
-  const request = { method, originalUrl } as Request;
+function context(method: string, category: IpLimitCategory | null): ExecutionContext {
+  const request = { method, originalUrl: '/irrelevant-for-classification' } as Request;
+  class RouteController {}
+  const handler = (): void => undefined;
+  if (category) IpLimited(category)(handler);
   return {
     switchToHttp: () => ({ getRequest: () => request }),
+    getHandler: () => handler,
+    getClass: () => RouteController,
   } as unknown as ExecutionContext;
 }
 
@@ -42,7 +49,12 @@ function setup(enabled = true) {
     getOrThrow: () => 'test-redis-secret',
   } as unknown as ConfigService;
 
-  const guard = new IpRateLimitGuard(identity as unknown as IpIdentityService, ip, config);
+  const guard = new IpRateLimitGuard(
+    identity as unknown as IpIdentityService,
+    ip,
+    config,
+    new Reflector(),
+  );
   return { guard, ip, identity };
 }
 
@@ -59,40 +71,72 @@ describe('Task 182 – API IP rate limits', () => {
     redisEval.mockResolvedValue(1);
   });
 
-  it.each([
-    ['POST', '/api/v1/articles/uuid/comments', 'comments'],
-    ['PATCH', '/api/v1/articles/uuid/comments/uuid', 'comments'],
-    ['DELETE', '/api/v1/articles/uuid/comments/uuid', 'comments'],
-    ['POST', '/api/v1/articles/uuid/comments/uuid/replies', 'comments'],
-    ['PUT', '/api/v1/comments/uuid/votes', 'comments'],
-    ['DELETE', '/api/v1/comments/uuid/votes', 'comments'],
-    ['POST', '/api/v1/comments/uuid/reports', 'reports'],
-    ['POST', '/api/v1/forums/uuid/threads', 'forum'],
-    ['POST', '/api/v1/threads/uuid/posts', 'forum'],
-    ['PATCH', '/api/v1/posts/uuid', 'forum'],
-  ])('classifies %s %s as %s', (method, url, expected) => {
-    expect(classifyIpLimitedWrite(method, url)).toBe(expected);
+  it('classifies only by the resolved route handler, never by the request URL', async () => {
+    const { guard } = setup();
+    try {
+      // URL spelling is irrelevant: Express routes case-insensitively, so a
+      // URL-based check was bypassable with e.g. POST /API/V1/Threads/...
+      await expect(guard.canActivate(context('POST', 'forum'))).resolves.toBe(true);
+      expect(redisEval).toHaveBeenCalledTimes(1);
+      expect((redisEval.mock.calls[0] as unknown[] | undefined)?.[2]).toContain(':forum:');
+    } finally {
+      guard.onModuleDestroy();
+    }
   });
 
+  it.each(['POST', 'PUT', 'PATCH', 'DELETE', 'post'])(
+    'limits %s on a marked route',
+    async (method) => {
+      const { guard } = setup();
+      try {
+        await expect(guard.canActivate(context(method, 'comments'))).resolves.toBe(true);
+        expect(redisEval).toHaveBeenCalledTimes(1);
+      } finally {
+        guard.onModuleDestroy();
+      }
+    },
+  );
+
   it.each([
-    ['GET', '/api/v1/articles/uuid/comments'],
-    ['GET', '/api/v1/comments/uuid/reports'],
-    ['POST', '/api/v1/moderation/comment-reports/uuid/resolve'],
-    ['POST', '/api/v1/auth/login'],
-    ['POST', '/realms/kurvenfunk/protocol/openid-connect/token'],
-    ['POST', '/api/v1/articles/uuid'],
-    ['POST', '/api/v1/article/comments-incorrect'],
-  ])('does not throttle unrelated or read-only operation', (method, url) => {
-    expect(classifyIpLimitedWrite(method, url)).toBeNull();
+    ['GET', 'comments'],
+    ['HEAD', 'forum'],
+    ['OPTIONS', 'reports'],
+    ['POST', null],
+    ['DELETE', null],
+  ] as const)('does not throttle %s on route category %s', async (method, category) => {
+    const { guard } = setup();
+    try {
+      await expect(guard.canActivate(context(method, category))).resolves.toBe(true);
+      expect(redisEval).not.toHaveBeenCalled();
+    } finally {
+      guard.onModuleDestroy();
+    }
+  });
+
+  it('lets a method-level category override the controller category', async () => {
+    const { guard } = setup();
+    class ForumController {}
+    IpLimited('forum')(ForumController);
+    const handler = (): void => undefined;
+    IpLimited('reports')(handler);
+    const reportContext = {
+      switchToHttp: () => ({ getRequest: () => ({ method: 'POST' }) as Request }),
+      getHandler: () => handler,
+      getClass: () => ForumController,
+    } as unknown as ExecutionContext;
+    try {
+      await guard.canActivate(reportContext);
+      expect((redisEval.mock.calls[0] as unknown[] | undefined)?.[2]).toContain(':reports:');
+    } finally {
+      guard.onModuleDestroy();
+    }
   });
 
   it('has documented per-minute thresholds and is off by default', async () => {
     expect(IP_RATE_LIMITS).toEqual({ comments: 30, forum: 30, reports: 10 });
     const { guard, ip } = setup(false);
     try {
-      await expect(
-        guard.canActivate(context('POST', '/api/v1/articles/uuid/comments')),
-      ).resolves.toBe(true);
+      await expect(guard.canActivate(context('POST', 'comments'))).resolves.toBe(true);
       expect(ip.fromRequest).not.toHaveBeenCalled();
       expect(redisEval).not.toHaveBeenCalled();
     } finally {
@@ -103,9 +147,7 @@ describe('Task 182 – API IP rate limits', () => {
   it('counts trusted clients under HMAC keys without storing raw addresses', async () => {
     const { guard } = setup();
     try {
-      await expect(
-        guard.canActivate(context('POST', '/api/v1/comments/uuid/reports')),
-      ).resolves.toBe(true);
+      await expect(guard.canActivate(context('POST', 'reports'))).resolves.toBe(true);
       expect(redisEval).toHaveBeenCalledTimes(1);
       expect(JSON.stringify(redisEval.mock.calls)).not.toContain('203.0.113.22');
       expect(JSON.stringify(redisEval.mock.calls)).toContain('ip-write-rate:v1:v2:reports:');
@@ -121,10 +163,8 @@ describe('Task 182 – API IP rate limits', () => {
     const { guard } = setup();
     try {
       redisEval.mockResolvedValueOnce(30).mockResolvedValueOnce(31);
-      await expect(
-        guard.canActivate(context('POST', '/api/v1/articles/uuid/comments')),
-      ).resolves.toBe(true);
-      const attempt = guard.canActivate(context('POST', '/api/v1/articles/uuid/comments'));
+      await expect(guard.canActivate(context('POST', 'comments'))).resolves.toBe(true);
+      const attempt = guard.canActivate(context('POST', 'comments'));
       await expect(attempt).rejects.toMatchObject({ status: 429 });
     } finally {
       guard.onModuleDestroy();
@@ -135,9 +175,9 @@ describe('Task 182 – API IP rate limits', () => {
     const { guard, ip } = setup();
     try {
       ip.fromRequest.mockResolvedValue(null);
-      await expect(
-        guard.canActivate(context('POST', '/api/v1/articles/uuid/comments')),
-      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      await expect(guard.canActivate(context('POST', 'comments'))).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
       expect(redisEval).not.toHaveBeenCalled();
     } finally {
       guard.onModuleDestroy();
@@ -148,9 +188,9 @@ describe('Task 182 – API IP rate limits', () => {
     const { guard, identity } = setup();
     try {
       identity.isConfigured = false;
-      await expect(
-        guard.canActivate(context('POST', '/api/v1/comments/uuid/reports')),
-      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      await expect(guard.canActivate(context('POST', 'reports'))).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
       expect(redisEval).not.toHaveBeenCalled();
     } finally {
       guard.onModuleDestroy();
@@ -161,9 +201,9 @@ describe('Task 182 – API IP rate limits', () => {
     const { guard } = setup();
     try {
       redisEval.mockRejectedValueOnce(new Error('private backend failure'));
-      await expect(
-        guard.canActivate(context('POST', '/api/v1/comments/uuid/reports')),
-      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+      await expect(guard.canActivate(context('POST', 'reports'))).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
     } finally {
       guard.onModuleDestroy();
     }
@@ -186,7 +226,7 @@ describe('Task 182 – API IP rate limits', () => {
 
   it('rejects requests while Redis is unavailable and enforces quotas after recovery', async () => {
     const { guard } = setup();
-    const report = context('POST', '/api/v1/comments/uuid/reports');
+    const report = context('POST', 'reports');
     try {
       redisEval.mockRejectedValueOnce(new Error('synthetic Redis outage'));
       await expect(guard.canActivate(report)).rejects.toMatchObject({ status: 503 });
@@ -202,7 +242,7 @@ describe('Task 182 – API IP rate limits', () => {
     const { guard } = setup();
     try {
       redisEval.mockRejectedValue(new Error('Redis unavailable'));
-      await expect(guard.canActivate(context('GET', '/api/v1/articles'))).resolves.toBe(true);
+      await expect(guard.canActivate(context('GET', 'comments'))).resolves.toBe(true);
       expect(redisEval).not.toHaveBeenCalled();
     } finally {
       guard.onModuleDestroy();
