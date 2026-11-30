@@ -216,9 +216,4 @@ describe('ClubOverviewService', () => {
     expect(data.lastMatch).toBe(last);
     expect(data.matches).toEqual([live, upcoming, last]);
   });
-
-  it('releases its database connection on module destroy', async () => {
-    await overview.onModuleDestroy();
-    expect(disconnect).toHaveBeenCalledTimes(1);
-  });
 });

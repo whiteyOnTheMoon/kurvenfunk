@@ -1,12 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { createPrismaClient, type DatabaseClient, type Prisma } from '@kurvenfunk/database';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CreateForumReplyInput,
   CreateForumThreadInput,
@@ -23,6 +18,7 @@ import {
   THREAD_PAGE_SIZE,
   threadKeysetAfter,
 } from './forum-pagination';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const MAX_REPLY_CONFLICT_RETRIES = 5;
 
@@ -83,8 +79,8 @@ function threadSlug(title: string): string {
 }
 
 @Injectable()
-export class ForumThreadsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ForumThreadsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   constructor(private readonly spamProtection: CommentSpamProtectionService) {}
 
@@ -1082,9 +1078,5 @@ export class ForumThreadsService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

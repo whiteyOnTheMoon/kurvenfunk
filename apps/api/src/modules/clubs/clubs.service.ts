@@ -1,14 +1,14 @@
-import { createPrismaClient, type DatabaseClient, type Prisma } from '@kurvenfunk/database';
+import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
 import type { CreateClubInput, UpdateClubInput } from '@kurvenfunk/validation';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
 
 import { provisionClubForum } from '../forums/club-forum-provisioning';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface ClubListItem {
   id: string;
@@ -126,8 +126,8 @@ function colorData(input: {
 }
 
 @Injectable()
-export class ClubsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ClubsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async findActive(): Promise<ClubListItem[]> {
     const clubs = await this.database.club.findMany({
@@ -326,9 +326,5 @@ export class ClubsService implements OnModuleDestroy {
       if (isDatabaseError(error, 'P2025')) throw clubNotFound();
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

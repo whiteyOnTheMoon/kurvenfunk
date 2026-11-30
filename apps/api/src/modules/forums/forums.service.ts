@@ -1,13 +1,9 @@
-import { createPrismaClient, type DatabaseClient, type Prisma } from '@kurvenfunk/database';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { CreateForumCategoryInput, UpdateForumCategoryInput } from '@kurvenfunk/validation';
 
 import { clubForumSelect, provisionClubForum } from './club-forum-provisioning';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const publicCategorySelect = {
   id: true,
@@ -48,8 +44,8 @@ function isDatabaseError(error: unknown, code: string): boolean {
 }
 
 @Injectable()
-export class ForumsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ForumsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   /** Public navigation must never reveal inactive categories or forums. */
   findPublicCategories() {
@@ -238,9 +234,5 @@ export class ForumsService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

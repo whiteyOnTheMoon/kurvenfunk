@@ -1,7 +1,8 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { Injectable } from '@nestjs/common';
 
 import { ClubsService } from './clubs.service';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const matchSelect = {
   id: true,
@@ -21,8 +22,8 @@ const matchSelect = {
  * raw/staged provider imports and unpublished content never reach this route.
  */
 @Injectable()
-export class ClubOverviewService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ClubOverviewService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   constructor(private readonly clubsService: ClubsService) {}
 
@@ -173,9 +174,5 @@ export class ClubOverviewService implements OnModuleDestroy {
       standings,
       forums: forumRows,
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

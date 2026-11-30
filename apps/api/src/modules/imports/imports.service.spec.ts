@@ -618,14 +618,4 @@ describe('ImportsService', () => {
       expect(importRecordFindUniqueOrThrow).not.toHaveBeenCalled();
     });
   });
-
-  it('disconnects Prisma on module destroy', async () => {
-    disconnect.mockResolvedValue(undefined);
-
-    const service = new ImportsService();
-
-    await service.onModuleDestroy();
-
-    expect(disconnect).toHaveBeenCalledTimes(1);
-  });
 });

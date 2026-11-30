@@ -159,14 +159,12 @@ describe('Task 188 – private, account-scoped history', () => {
     expect(database.auditLog.findMany).not.toHaveBeenCalled();
   });
 
-  it('forwards only the validated target UUID to the service and disconnects', async () => {
+  it('forwards only the validated target UUID to the service', async () => {
     const history = jest.fn().mockResolvedValue({ user: { id: USER } });
     const controller = new UserModerationHistoryController({
       history,
     } as unknown as UserModerationHistoryService);
     expect(await controller.getUserHistory(USER)).toEqual({ user: { id: USER } });
     expect(history).toHaveBeenCalledWith(USER);
-    await histories.onModuleDestroy();
-    expect(database.$disconnect).toHaveBeenCalledTimes(1);
   });
 });

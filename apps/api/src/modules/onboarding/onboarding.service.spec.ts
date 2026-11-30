@@ -198,12 +198,4 @@ describe('OnboardingService', () => {
       }),
     ).rejects.toBeInstanceOf(ConflictException);
   });
-
-  it('disconnects the database client on module destroy', async () => {
-    disconnect.mockResolvedValue(undefined);
-
-    await service.onModuleDestroy();
-
-    expect(disconnect).toHaveBeenCalledTimes(1);
-  });
 });

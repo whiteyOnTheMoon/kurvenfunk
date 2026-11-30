@@ -3,9 +3,9 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export type ReportReason =
   | 'SPAM'
@@ -48,8 +48,8 @@ function isUniqueConstraintViolation(error: unknown): boolean {
 }
 
 @Injectable()
-export class ReportsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ReportsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async createCommentReport(command: CreateCommentReportCommand) {
     if (command.userStatus !== 'ACTIVE' && command.userStatus !== 'LIMITED') {
@@ -254,9 +254,5 @@ export class ReportsService implements OnModuleDestroy {
         },
       });
     });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

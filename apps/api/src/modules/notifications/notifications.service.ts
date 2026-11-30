@@ -1,16 +1,12 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import {
   isNotificationKind,
   NOTIFICATION_TYPE_POLICIES,
   type NotificationKind,
   type NotificationSourceKind,
 } from '@kurvenfunk/types';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVENT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,119}$/;
@@ -65,8 +61,8 @@ function isUniqueViolation(error: unknown): boolean {
  * delivery, demo data or queue dispatch until later Phase 23 slices.
  */
 @Injectable()
-export class NotificationsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class NotificationsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async persist(command: PersistNotificationCommand): Promise<PersistNotificationResult> {
     if (!isNotificationKind(command.type)) throw invalid('NOTIFICATION_TYPE_INVALID');
@@ -146,9 +142,5 @@ export class NotificationsService implements OnModuleDestroy {
       }
       return { status: 'ALREADY_EXISTS', id: previous.id };
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

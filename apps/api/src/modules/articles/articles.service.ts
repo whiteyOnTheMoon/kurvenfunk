@@ -1,10 +1,9 @@
-import { createPrismaClient, type DatabaseClient, Prisma } from '@kurvenfunk/database';
+import { type DatabaseClient, Prisma } from '@kurvenfunk/database';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
 import type {
   ArticlePublicationStatus,
@@ -16,6 +15,7 @@ import {
   createCursorPaginatedResult,
   type CursorPaginatedResult,
 } from '../../common/pagination/cursor-pagination';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export type NewsPriority = 'FAVORITE_CLUB' | 'COMPETITION' | 'GENERAL' | 'TOP_NEWS' | 'RECENT';
 
@@ -128,7 +128,7 @@ function storedJsonToPrismaInput(value: Prisma.JsonValue): Prisma.InputJsonValue
 }
 
 @Injectable()
-export class ArticlesService implements OnModuleDestroy {
+export class ArticlesService {
   private async validateClubIds(clubIds: string[]) {
     if (clubIds.length === 0) {
       return;
@@ -309,7 +309,7 @@ export class ArticlesService implements OnModuleDestroy {
     }
   }
 
-  private readonly database: DatabaseClient = createPrismaClient();
+  private readonly database: DatabaseClient = apiDatabase();
 
   async create(input: CreateArticleInput, authorId: string) {
     const existing = await this.database.article.findUnique({
@@ -1321,9 +1321,5 @@ export class ArticlesService implements OnModuleDestroy {
         },
       ];
     });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

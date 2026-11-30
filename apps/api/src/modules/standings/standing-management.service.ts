@@ -1,12 +1,12 @@
-import { createPrismaClient, type DatabaseClient, type Prisma } from '@kurvenfunk/database';
+import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
 import type { CreateStandingInput, UpdateStandingInput } from '@kurvenfunk/validation';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const rowSelect = {
   id: true,
@@ -71,8 +71,8 @@ function statSnapshot(row: {
 }
 
 @Injectable()
-export class StandingManagementService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class StandingManagementService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   private async seasonOrThrow(seasonId: string) {
     const season = await this.database.season.findUnique({
@@ -248,9 +248,5 @@ export class StandingManagementService implements OnModuleDestroy {
       });
       return standing;
     });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

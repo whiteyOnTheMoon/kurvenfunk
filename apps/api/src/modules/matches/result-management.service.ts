@@ -1,11 +1,7 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import type { UpdateMatchResultInput } from '@kurvenfunk/validation';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const resultSelect = {
   id: true,
@@ -43,8 +39,8 @@ function resultSnapshot(match: {
 }
 
 @Injectable()
-export class ResultManagementService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ResultManagementService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async update(id: string, input: UpdateMatchResultInput, actorUserId: string) {
     return this.database.$transaction(async (tx) => {
@@ -131,9 +127,5 @@ export class ResultManagementService implements OnModuleDestroy {
       });
       return updated;
     });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

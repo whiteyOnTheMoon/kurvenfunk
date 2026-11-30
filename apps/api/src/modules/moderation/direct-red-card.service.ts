@@ -4,12 +4,12 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, Prisma, type DatabaseClient } from '@kurvenfunk/database';
+import { Prisma, type DatabaseClient } from '@kurvenfunk/database';
 
 import type { CreateDirectRedCardInput } from './moderation.controller';
 import { KeycloakSessionRevoker } from './keycloak-session-revoker';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface CreateDirectRedCardCommand extends CreateDirectRedCardInput {
   moderatorId: string;
@@ -20,8 +20,8 @@ export interface CreateDirectRedCardCommand extends CreateDirectRedCardInput {
  * The target row lock serializes this operation with automatic escalation.
  */
 @Injectable()
-export class DirectRedCardService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class DirectRedCardService {
+  private readonly database: DatabaseClient = apiDatabase();
   private readonly logger = new Logger(DirectRedCardService.name);
 
   constructor(private readonly sessionRevoker: KeycloakSessionRevoker) {}
@@ -286,9 +286,5 @@ export class DirectRedCardService implements OnModuleDestroy {
         message: 'Source does not belong to target user.',
       });
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

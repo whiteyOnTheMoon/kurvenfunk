@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import {
   DEFAULT_JOB_OPTIONS,
   QUEUE_NAMES,
@@ -13,10 +13,10 @@ import {
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
 import type { Queue } from 'bullmq';
 import { z } from 'zod';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const originalJobSchema = z
   .object({
@@ -33,8 +33,8 @@ const originalJobSchema = z
   .passthrough();
 
 @Injectable()
-export class ImportReplayService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ImportReplayService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   constructor(
     @InjectQueue(QUEUE_NAMES.NEWS_IMPORT)
@@ -234,9 +234,5 @@ export class ImportReplayService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

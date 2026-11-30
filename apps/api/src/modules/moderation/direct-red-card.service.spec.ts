@@ -334,9 +334,4 @@ describe('DirectRedCardService', () => {
     const result = await service.createDirectRedCard(input());
     expect(result.sessionRevocation).toBe('PENDING');
   });
-
-  it('disconnects the Prisma client', async () => {
-    await service.onModuleDestroy();
-    expect(disconnect).toHaveBeenCalledTimes(1);
-  });
 });

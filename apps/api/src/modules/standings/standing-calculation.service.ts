@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto';
 
-import { createPrismaClient, type DatabaseClient, type Prisma } from '@kurvenfunk/database';
+import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
 
 import {
@@ -17,6 +16,7 @@ import {
   type CalculationRow,
   type RankingProfile,
 } from './standing-calculator';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const calculationVersion = 'phase21.198-v1';
 const standingSelect = {
@@ -128,8 +128,8 @@ interface InternalPreview {
 }
 
 @Injectable()
-export class StandingCalculationService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class StandingCalculationService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   private async buildPreview(
     tx: Prisma.TransactionClient,
@@ -508,9 +508,5 @@ export class StandingCalculationService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

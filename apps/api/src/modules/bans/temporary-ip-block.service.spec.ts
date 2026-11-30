@@ -89,7 +89,6 @@ describe('Task 183 temporary IP block service', () => {
     ]);
     expect(JSON.stringify(tx.iPBlock.create.mock.calls)).not.toContain(RAW_ADDRESS);
     expect(JSON.stringify(tx.auditLog.create.mock.calls)).not.toContain(RAW_ADDRESS);
-    await service.onModuleDestroy();
   });
 
   it.each(['24H', '3D', '7D', '30D'] as const)(

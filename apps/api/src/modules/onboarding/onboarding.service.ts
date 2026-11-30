@@ -1,11 +1,7 @@
-import { createPrismaClient, Prisma, type DatabaseClient } from '@kurvenfunk/database';
+import { Prisma, type DatabaseClient } from '@kurvenfunk/database';
 import type { CompleteOnboardingInput } from '@kurvenfunk/validation';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface NicknameSelection {
   id: string;
@@ -26,8 +22,8 @@ export interface OnboardingCompletion {
 }
 
 @Injectable()
-export class OnboardingService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class OnboardingService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async checkNicknameAvailability(userId: string, nickname: string): Promise<NicknameAvailability> {
     const existingUser = await this.database.user.findFirst({
@@ -138,9 +134,5 @@ export class OnboardingService implements OnModuleDestroy {
 
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

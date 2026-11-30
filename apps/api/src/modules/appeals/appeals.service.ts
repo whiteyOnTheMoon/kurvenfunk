@@ -4,11 +4,11 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 
 import type { CreateAppealInput, DecideAppealInput } from './appeals.controller';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface CreateAppealCommand extends CreateAppealInput {
   userId: string;
@@ -38,8 +38,8 @@ export interface ApproveAppealCommand {
  * Task 190 may add further dual-review requirements.
  */
 @Injectable()
-export class AppealsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class AppealsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async create(command: CreateAppealCommand) {
     if (Boolean(command.moderationCardId) === Boolean(command.sanctionId)) {
@@ -597,9 +597,5 @@ export class AppealsService implements OnModuleDestroy {
       },
       { isolationLevel: 'ReadCommitted' },
     );
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }
