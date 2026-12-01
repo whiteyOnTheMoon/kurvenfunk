@@ -45,7 +45,7 @@ export function parseEmailEnvironment(content) {
 
 export function buildKeycloakEmailConfig(values, target) {
   if (!ENVIRONMENTS.has(target)) throw new Error('MAIL_ENVIRONMENT_INVALID');
-  const from = mailbox(values.MAIL_FROM || 'no-reply@kurvenfunk.at', 'MAIL_FROM_INVALID');
+  const from = mailbox(values.MAIL_FROM || 'noreply@kurvenfunk.at', 'MAIL_FROM_INVALID');
   const replyTo = mailbox(values.MAIL_REPLY_TO || from, 'MAIL_REPLY_TO_INVALID');
   const fromDisplayName = required(values.MAIL_FROM_NAME || 'KURVENFUNK', 'MAIL_NAME_INVALID');
   if (fromDisplayName.length > 70) throw new Error('MAIL_NAME_TOO_LONG');
@@ -69,6 +69,46 @@ export function buildKeycloakEmailConfig(values, target) {
         auth: 'false',
         ssl: 'false',
         starttls: 'false',
+      },
+    };
+  }
+
+  if (values.MAIL_TRANSPORT === 'microsoft365') {
+    // Keycloak 26.2+ XOAUTH2: client credentials, no mailbox password.
+    // Exchange Application RBAC must restrict this app to the single mailbox.
+    if (from.toLowerCase() !== 'noreply@kurvenfunk.at') {
+      throw new Error('MAIL_M365_SENDER_INVALID');
+    }
+    if (values.MAIL_SMTP_PASSWORD || values.MAIL_SMTP_USERNAME) {
+      throw new Error('MAIL_M365_BASIC_AUTH_FORBIDDEN');
+    }
+    const tenantId = required(values.MAIL_M365_TENANT_ID, 'MAIL_M365_TENANT_ID_MISSING');
+    const clientId = required(values.MAIL_M365_CLIENT_ID, 'MAIL_M365_CLIENT_ID_MISSING');
+    const clientSecret = required(
+      values.MAIL_M365_CLIENT_SECRET,
+      'MAIL_M365_CLIENT_SECRET_MISSING',
+    );
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+    if (!uuidPattern.test(tenantId) || !uuidPattern.test(clientId)) {
+      throw new Error('MAIL_M365_ID_INVALID');
+    }
+    if (clientSecret.length < 16 || clientSecret.includes(' ')) {
+      throw new Error('MAIL_M365_CLIENT_SECRET_INVALID');
+    }
+    return {
+      smtpServer: {
+        ...common,
+        host: 'smtp.office365.com',
+        port: '587',
+        auth: 'true',
+        authType: 'token',
+        ssl: 'false',
+        starttls: 'true',
+        user: from,
+        authTokenUrl: 'https://login.microsoftonline.com/' + tenantId + '/oauth2/v2.0/token',
+        authTokenScope: 'https://outlook.office365.com/.default',
+        authTokenClientId: clientId,
+        authTokenClientSecret: clientSecret,
       },
     };
   }
@@ -113,7 +153,7 @@ export function auditKeycloakEmailConfig(realm, desired) {
   }
   const actual = realm.smtpServer;
   for (const [name, value] of Object.entries(desired.smtpServer)) {
-    if (name === 'password') continue; // Never read or print credentials.
+    if (name === 'password' || name === 'authTokenClientSecret') continue; // Never read or print credentials.
     if (String(actual[name] ?? '') !== String(value)) {
       throw new Error('MAIL_REALM_CONFIG_MISMATCH');
     }
