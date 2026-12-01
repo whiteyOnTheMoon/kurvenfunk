@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { createCommentSchema, type CreateCommentInput } from '@kurvenfunk/validation';
 import { z } from 'zod';
+import { IpLimited } from '../bans/ip-limited.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
@@ -20,6 +21,7 @@ import { parseCommentPageCursor, parseCommentPageSort } from './comment-paginati
 import { CommentsService } from './comments.service';
 
 @Controller('articles/:articleId/comments')
+@IpLimited('comments')
 export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
 

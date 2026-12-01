@@ -6,9 +6,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 
-import { classifyIpLimitedWrite } from './ip-rate-limit.guard';
+import { ipLimitCategoryFor } from './ip-limited.decorator';
 import { TemporaryIpBlockService } from './temporary-ip-block.service';
 import { TrustedClientIpService } from './trusted-client-ip.service';
 
@@ -32,6 +33,7 @@ export class TemporaryIpBlockGuard implements CanActivate {
     private readonly trustedIp: TrustedClientIpService,
     private readonly blocks: TemporaryIpBlockService,
     config: ConfigService,
+    private readonly reflector: Reflector,
   ) {
     this.enabled = config.get<string>('IP_TEMP_BLOCK_ENABLED', 'false') === 'true';
   }
@@ -39,7 +41,7 @@ export class TemporaryIpBlockGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (!this.enabled) return true;
     const request = context.switchToHttp().getRequest<Request>();
-    if (!classifyIpLimitedWrite(request.method, request.originalUrl)) return true;
+    if (!ipLimitCategoryFor(this.reflector, context, request.method)) return true;
     const address = await this.trustedIp.fromRequest(request);
     if (!address) throw unavailable();
 
