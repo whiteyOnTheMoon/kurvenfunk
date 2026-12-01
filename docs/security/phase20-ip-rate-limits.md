@@ -10,9 +10,22 @@ and password reset are hosted directly by Keycloak and bypass NestJS entirely.
 
 | Category | Methods / routes | Quota |
 | --- | --- | --- |
-| Comments, replies, edits, deletes, votes | API comments and vote endpoints | 30 / 60 s |
-| Forum, threads, posts | API paths reserved for later forum implementation | 30 / 60 s |
-| Comment reports | POST create report | 10 / 60 s |
+| `comments` | Article comment create/reply/edit/delete, comment votes | 30 / 60 s |
+| `forum` | Forum threads, replies, subscriptions, read state, thread moderation, forum admin writes | 30 / 60 s |
+| `reports` | POST create comment report, POST create forum post report | 10 / 60 s |
+
+Routes opt in with `@IpLimited('<category>')` on the controller or handler
+(`apps/api/src/modules/bans/ip-limited.decorator.ts`). The guards read this
+metadata from the resolved route handler; the request URL is never parsed.
+Only POST, PUT, PATCH and DELETE are limited. Staff moderation routes
+(`/moderation/...`) are deliberately not limited.
+
+URL-based classification was replaced because Express routes
+case-insensitively: `POST /API/V1/Threads/...` reached the forum handler but
+did not match the lowercase path patterns, bypassing quotas, temporary IP
+blocks and manual IP bans. `ip-limited-routes.spec.ts` pins the category of
+every community write route, and `ip-limit-http-bypass.spec.ts` proves over
+HTTP that all URL spellings share one quota and one block check.
 
 The API guard is disabled by default (IP_RATE_LIMIT_ENABLED=false). On enablement
 it counts with Redis atomic INCR and PEXPIRE using the versioned HMAC, never raw

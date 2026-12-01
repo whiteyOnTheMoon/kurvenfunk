@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 
+import { IpLimited } from '../bans/ip-limited.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthGuard } from '../auth/auth.guard';
 import { OnboardingCompletedGuard } from '../auth/onboarding-completed.guard';
@@ -19,6 +20,7 @@ export class ForumPostReportsController {
   constructor(private readonly reports: ForumPostReportsService) {}
 
   @Post()
+  @IpLimited('reports')
   @UseGuards(AuthGuard, OnboardingCompletedGuard)
   createReport(
     @Param('forumSlug') forumSlug: string,
