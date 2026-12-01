@@ -1,6 +1,7 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import type { FanPreferenceSelection, UpdateProfileInput } from '@kurvenfunk/validation';
-import { BadRequestException, Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface UserFanPreference {
   fanPreference: 'CLUB' | 'NEUTRAL' | 'UNSET';
@@ -34,8 +35,8 @@ export interface CurrentProfile {
 }
 
 @Injectable()
-export class ProfilesService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ProfilesService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async getCurrentProfile(userId: string): Promise<CurrentProfile> {
     const user = await this.database.user.findUniqueOrThrow({
@@ -169,9 +170,5 @@ export class ProfilesService implements OnModuleDestroy {
         favoriteClubId: true,
       },
     });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

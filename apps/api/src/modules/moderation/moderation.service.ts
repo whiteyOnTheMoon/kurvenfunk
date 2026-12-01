@@ -8,11 +8,12 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 
 import { KeycloakSessionRevoker } from './keycloak-session-revoker';
 import type { CreateYellowCardInput } from './moderation.controller';
 import { countRelevantYellowCards, getYellowCardCounterStage } from './yellow-card-counter';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface CreateYellowCardCommand extends CreateYellowCardInput {
   moderatorId: string;
@@ -20,13 +21,18 @@ export interface CreateYellowCardCommand extends CreateYellowCardInput {
 
 @Injectable()
 export class ModerationService implements OnModuleDestroy, OnModuleInit {
-  private readonly database: DatabaseClient = createPrismaClient();
+  private readonly database: DatabaseClient = apiDatabase();
   private readonly logger = new Logger(ModerationService.name);
   private retryTimer?: NodeJS.Timeout;
+  private retryInProgress = false;
 
   constructor(private readonly sessionRevoker: KeycloakSessionRevoker) {}
 
   onModuleInit(): void {
+    // Do not wait a full retry interval after a crash or Keycloak recovery.
+    void this.retryPendingSessionRevocations().catch(() => {
+      this.logger.error('Startup Keycloak session revocation recovery failed');
+    });
     this.retryTimer = setInterval(() => {
       void this.retryPendingSessionRevocations().catch(() => {
         this.logger.error('Retrying pending Keycloak session revocations failed');
@@ -37,13 +43,23 @@ export class ModerationService implements OnModuleDestroy, OnModuleInit {
 
   /** Recovery for a crash or Keycloak outage after a red-card transaction commits. */
   async retryPendingSessionRevocations(): Promise<void> {
-    if (!this.sessionRevoker.isConfigured) {
+    if (!this.sessionRevoker.isConfigured || this.retryInProgress) {
       return;
     }
 
+    this.retryInProgress = true;
+    try {
+      await this.processPendingSessionRevocations();
+    } finally {
+      this.retryInProgress = false;
+    }
+  }
+
+  private async processPendingSessionRevocations(): Promise<void> {
     const pending = await this.database.notification.findMany({
       where: {
         type: 'RED_CARD',
+        user: { status: 'BANNED' },
         metadata: { path: ['sessionRevocation'], equals: 'PENDING' },
       },
       select: {
@@ -435,10 +451,9 @@ export class ModerationService implements OnModuleDestroy, OnModuleInit {
     return { ...publicResult, sessionRevocation };
   }
 
-  async onModuleDestroy(): Promise<void> {
+  onModuleDestroy(): void {
     if (this.retryTimer) {
       clearInterval(this.retryTimer);
     }
-    await this.database.$disconnect();
   }
 }

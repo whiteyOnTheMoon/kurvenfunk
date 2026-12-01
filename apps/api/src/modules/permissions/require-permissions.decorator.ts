@@ -5,6 +5,7 @@ import { OnboardingCompletedGuard } from '../auth/onboarding-completed.guard';
 
 import {
   COMMUNITY_PERMISSIONS,
+  PERMISSIONS,
   REQUIRED_PERMISSIONS_METADATA_KEY,
   type Permission,
 } from './permissions.constants';
@@ -15,8 +16,16 @@ export function RequirePermissions(...permissions: Permission[]) {
     throw new Error('At least one permission is required');
   }
 
-  const requiresOnboarding = permissions.some((permission) =>
-    COMMUNITY_PERMISSIONS.includes(permission),
+  // Moderator-only thread moderation also requires completed onboarding.
+  // Never add these to COMMUNITY_PERMISSIONS: ordinary users must not moderate.
+  const requiresOnboarding = permissions.some(
+    (permission) =>
+      COMMUNITY_PERMISSIONS.includes(permission) ||
+      permission === PERMISSIONS.THREAD_PIN ||
+      permission === PERMISSIONS.THREAD_LOCK ||
+      permission === PERMISSIONS.THREAD_MOVE ||
+      permission === PERMISSIONS.THREAD_MERGE ||
+      permission === PERMISSIONS.FORUM_POST_MODERATE,
   );
 
   return applyDecorators(

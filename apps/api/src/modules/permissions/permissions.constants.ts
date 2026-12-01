@@ -7,13 +7,27 @@ export const PERMISSIONS = {
   COMMENT_DELETE: 'comment.delete',
   COMMENT_MODERATE: 'comment.moderate',
 
+  FORUM_MANAGE: 'forum.manage',
   THREAD_CREATE: 'thread.create',
   THREAD_REPLY: 'thread.reply',
+  THREAD_SUBSCRIBE: 'thread.subscribe',
+  THREAD_READ_STATE: 'thread.read-state',
   THREAD_LOCK: 'thread.lock',
+  THREAD_MOVE: 'thread.move',
+  THREAD_MERGE: 'thread.merge',
+  THREAD_PIN: 'thread.pin',
+  FORUM_POST_MODERATE: 'forum-post.moderate',
 
   ARTICLE_CREATE: 'article.create',
   ARTICLE_PUBLISH: 'article.publish',
   IMPORT_REPLAY: 'import.replay',
+  SPORTS_CORRECTION_MANAGE: 'sports.correction.manage',
+  COMPETITION_MANAGE: 'competition.manage',
+  SEASON_MANAGE: 'season.manage',
+  CLUB_MANAGE: 'club.manage',
+  MATCH_MANAGE: 'match.manage',
+  RESULT_MANAGE: 'result.manage',
+  STANDING_MANAGE: 'standing.manage',
 
   USER_WARN: 'user.warn',
   USER_LIMIT: 'user.limit',
@@ -41,11 +55,17 @@ export const COMMUNITY_PERMISSIONS: readonly Permission[] = [
   PERMISSIONS.COMMENT_DELETE,
   PERMISSIONS.THREAD_CREATE,
   PERMISSIONS.THREAD_REPLY,
+  PERMISSIONS.THREAD_SUBSCRIBE,
+  PERMISSIONS.THREAD_READ_STATE,
 ];
 
 const MODERATION_PERMISSIONS: readonly Permission[] = [
   PERMISSIONS.COMMENT_MODERATE,
   PERMISSIONS.THREAD_LOCK,
+  PERMISSIONS.THREAD_MOVE,
+  PERMISSIONS.THREAD_MERGE,
+  PERMISSIONS.THREAD_PIN,
+  PERMISSIONS.FORUM_POST_MODERATE,
   PERMISSIONS.USER_WARN,
   PERMISSIONS.USER_LIMIT,
 ];

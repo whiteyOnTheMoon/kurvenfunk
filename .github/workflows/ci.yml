@@ -74,6 +74,8 @@ jobs:
           node --check infrastructure/scripts/verify/dev-phase20-matrix.mjs
           bash -n infrastructure/scripts/verify/dev-phase20-banned.sh
           node --check infrastructure/scripts/verify/dev-phase20-banned.mjs
+          bash -n infrastructure/scripts/verify/dev-phase20-session-revoke.sh
+          node --check infrastructure/scripts/verify/dev-phase20-session-revoke.mjs
           bash -n infrastructure/scripts/verify/dev-phase20-ip-hashing.sh
           bash -n infrastructure/scripts/verify/dev-phase20-ip-rate-limits.sh
           bash -n infrastructure/scripts/verify/dev-phase20-free-gateway.sh
@@ -81,10 +83,69 @@ jobs:
           bash -n infrastructure/scripts/keycloak/configure-transactional-email.sh
           node --check infrastructure/scripts/keycloak/smtp-config.mjs
           node --test infrastructure/scripts/keycloak/smtp-config.test.mjs
+          bash -n infrastructure/scripts/keycloak/apply-dev-branding.sh
+          node --test infrastructure/scripts/keycloak/branding.test.mjs
           bash -n infrastructure/scripts/verify/dev-phase20-182-free-live.sh
           bash -n infrastructure/scripts/verify/dev-phase20-182-api-activate.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-182-final-preflight.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-183-smoke.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-184-smoke.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-185-smoke.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-187-dashboard.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-188-history.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-189-appeals.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-190-four-eyes.sh
+          bash -n infrastructure/scripts/verify/dev-phase20-191-worker.sh
+          bash -n infrastructure/scripts/verify/phase20-182-isolated.sh
+          node --check infrastructure/tests/phase20-182-mock-keycloak.mjs
+          node --check infrastructure/scripts/verify/phase20-182-isolated-http.mjs
+          node --check infrastructure/scripts/verify/phase20-182-public-quotas.mjs
           node --check infrastructure/scripts/verify/phase20-182-public-edge.mjs
           node --check infrastructure/scripts/maintenance/prune-merged-branches.mjs
+          node --check infrastructure/scripts/maintenance/archive-legacy-branches-20261112.mjs
+          bash -n infrastructure/scripts/verify/dev-phase0-21-data-audit.sh
+          node --check infrastructure/scripts/verify/dev-phase0-21-data-audit.mjs
+          node --test infrastructure/scripts/verify/phase0-21-data-audit.test.mjs
+          bash -n infrastructure/scripts/verify/dev-residual-services-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-startpage-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-209-forum-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-210-club-forums-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-211-thread-create-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-212-threads-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-213-replies-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-214-pagination-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-215-subscriptions-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-216-unread-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-217-read-position-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-218-pin-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-219-lock-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-220-move-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-221-merge-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-222-reports-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase22-223-article-forum-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase23-225-outbox-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-phase23-226-inbox-readonly.sh
+          bash -n infrastructure/scripts/verify/dev-storage-cache-readonly.sh
+          node --test infrastructure/scripts/verify/dev-storage-cache-readonly.test.mjs
+          node --check infrastructure/scripts/verify/dev-minio-deep-readonly.mjs
+          bash -n infrastructure/scripts/verify/dev-keycloak-admin-readonly.sh
+          node --test infrastructure/scripts/verify/dev-keycloak-admin-readonly.test.mjs
+          bash -n infrastructure/scripts/maintenance/dev-residual-reset.sh
+          bash -n infrastructure/scripts/maintenance/dev-residual-clear-keycloak.sh
+          node --check infrastructure/scripts/maintenance/dev-residual-clear-media.mjs
+          node --test infrastructure/scripts/maintenance/dev-residual-reset.test.mjs
+          python3 -c 'import ast,pathlib;ast.parse(pathlib.Path("infrastructure/scripts/maintenance/dev-residual-clear-http.py").read_text())'
+          bash -n infrastructure/scripts/maintenance/dev-full-app-reset.sh
+          node --test infrastructure/scripts/maintenance/dev-full-app-reset.test.mjs
+          bash -n infrastructure/scripts/maintenance/dev-phase0-21-synthetic-cleanup.sh
+          node --check infrastructure/scripts/maintenance/dev-phase0-21-synthetic-cleanup.mjs
+          node --test infrastructure/scripts/maintenance/dev-phase0-21-synthetic-cleanup.test.mjs
+          bash -n infrastructure/scripts/verify/dev-phase21-seed-audit.sh
+          bash -n infrastructure/scripts/maintenance/dev-phase21-seed-cleanup.sh
+          node --check infrastructure/scripts/maintenance/dev-phase21-seed-cleanup.mjs
+          node --test infrastructure/scripts/maintenance/phase21-seed-cleanup.test.mjs
+          node --check infrastructure/scripts/verify/dev-phase21-seed-audit.mjs
+          node --test infrastructure/scripts/verify/phase21-no-dev-seed.test.mjs
           node --check infrastructure/scripts/cloudflare/phase20-182-keycloak-ratelimit.mjs
           node --test infrastructure/scripts/cloudflare/phase20-182-keycloak-ratelimit.test.mjs
 
@@ -164,6 +225,189 @@ jobs:
             "$SSH_USER@$SSH_HOST" \
             "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-editorial-readonly.sh"
 
+      - name: Verify public DEV startpage over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh \
+            -i ~/.ssh/kurvenfunk_dev \
+            -o BatchMode=yes \
+            "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-startpage-readonly.sh"
+
+      - name: Verify phase 22 forum categories public HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-209-forum-readonly.sh"
+
+      - name: Verify phase 22 club forum linking HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-210-club-forums-readonly.sh"
+
+      - name: Verify phase 22 thread creation guard over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-211-thread-create-readonly.sh"
+
+      - name: Verify phase 22 thread details over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-212-threads-readonly.sh"
+
+      - name: Verify phase 22 reply guard over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-213-replies-readonly.sh"
+
+      - name: Verify phase 22 cursor visibility over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-214-pagination-readonly.sh"
+
+      - name: Verify phase 22 thread subscription write guard (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-215-subscriptions-readonly.sh"
+
+      - name: Verify phase 22 unread state write guard (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-216-unread-readonly.sh"
+
+      - name: Verify phase 22 exact read position write guard (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-217-read-position-readonly.sh"
+
+      - name: Verify phase 22 pin moderation guard over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-218-pin-readonly.sh"
+
+      - name: Verify phase 22 lock moderation guard over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-219-lock-readonly.sh"
+
+      - name: Verify phase 22 move moderation guard over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-220-move-readonly.sh"
+
+      - name: Verify phase 22 merge moderation guard over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-221-merge-readonly.sh"
+
+      - name: Verify phase 22 forum report write guards over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-222-reports-readonly.sh"
+
+      - name: Verify phase 22 shared article/forum discussion routes (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase22-223-article-forum-readonly.sh"
+
+      - name: Verify phase 23 notification outbox schema (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase23-225-outbox-readonly.sh"
+
+      - name: Verify phase 23 private notification inbox over HTTP (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase23-226-inbox-readonly.sh"
+
       - name: Inspect DEV Phase 17 test account state (read-only)
         env:
           SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
@@ -231,6 +475,42 @@ jobs:
             "$SSH_USER@$SSH_HOST" \
             "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-ots-import.sh"
 
+  apply-dev-keycloak-branding:
+    name: Apply branded DEV Keycloak login theme (safe rollback)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[auth-dev-branding-apply]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: dev-keycloak-branding
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Activate and audit DEV login branding
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/keycloak/apply-dev-branding.sh"
+
   deploy-staging:
     name: Deploy STAGING
     needs:
@@ -275,8 +555,68 @@ jobs:
             "$SSH_USER@$SSH_HOST" \
             "cd ~/www/kurvenfunk-staging && EXPECTED_COMMIT='$EXPECTED_COMMIT' ./infrastructure/scripts/deploy/staging.sh"
 
+  phase21-201-real-queue:
+    name: Phase 21.201 real worker + Redis + PostgreSQL queue acceptance
+    if: github.event_name == 'pull_request'
+    needs:
+      - ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      # Isolated CI containers, never DEV or production credentials.
+      DATABASE_URL: postgresql://sports_ci:sports_ci@127.0.0.1:55432/sports_ci
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: '56379'
+      REDIS_PASSWORD: sports_ci_only
+      NODE_ENV: test
+      SPORTS_FAKE_PROVIDER_ENABLED: 'true'
+      SPORTS_IMPORT_SCHEDULER_ENABLED: 'false'
+      SPORTS_IMPORT_LIVE_ENABLED: 'false'
+      NEWS_IMPORT_SCHEDULER_ENABLED: 'false'
+      WORKER_RUN_STARTUP_TEST: 'false'
+    steps:
+      - name: Checkout exact PR commit
+        uses: actions/checkout@v7
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v2
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run true queue acceptance with ephemeral databases
+        run: |
+          set -Eeuo pipefail
+          docker run -d --rm --name kf-sports-ci-postgres \
+            -e POSTGRES_DB=sports_ci -e POSTGRES_USER=sports_ci -e POSTGRES_PASSWORD=sports_ci \
+            -p 127.0.0.1:55432:5432 postgres:17-alpine >/dev/null
+          docker run -d --rm --name kf-sports-ci-redis \
+            -p 127.0.0.1:56379:6379 redis:7.4-alpine \
+            redis-server --requirepass sports_ci_only --save "" >/dev/null
+          cleanup() {
+            docker rm -f kf-sports-ci-postgres kf-sports-ci-redis >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for i in $(seq 1 40); do
+            if docker exec kf-sports-ci-postgres pg_isready -h 127.0.0.1 -U sports_ci -d sports_ci >/dev/null 2>&1 &&
+               docker exec kf-sports-ci-redis redis-cli -a sports_ci_only ping 2>/dev/null | grep -q PONG; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec kf-sports-ci-postgres pg_isready -h 127.0.0.1 -U sports_ci -d sports_ci
+          docker exec kf-sports-ci-redis redis-cli -a sports_ci_only ping 2>/dev/null | grep -q PONG
+          pnpm --filter=@kurvenfunk/database generate
+          pnpm turbo build --filter=@kurvenfunk/logger --filter=@kurvenfunk/types --filter=@kurvenfunk/database
+          pnpm --filter @kurvenfunk/database exec prisma migrate deploy
+          pnpm --filter worker build
+          pnpm --filter worker exec node test/phase21-201-real-queue.e2e.cjs
+
   docker-worker-build:
-    name: Worker Docker build (Prisma schema)
+    name: Docker builds (worker, migrations, web)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -289,6 +629,14 @@ jobs:
         run: docker build --file apps/worker/Dockerfile --tag kurvenfunk-worker:ci .
       - name: Build Prisma migration image
         run: docker build --file infrastructure/docker/migrate/Dockerfile --tag kurvenfunk-migrate:ci .
+      - name: Build real web Docker image with fresh workspace exports
+        run: |
+          docker build \
+            --file infrastructure/docker/web/Dockerfile \
+            --build-arg WEB_URL=https://ci.kurvenfunk.invalid \
+            --build-arg API_URL=https://api-ci.kurvenfunk.invalid \
+            --build-arg AUTH_URL=https://auth-ci.kurvenfunk.invalid \
+            --tag kurvenfunk-web:ci .
 
   e2e-isolated:
     name: Isolated API HTTP E2E (PostgreSQL, Redis, signed JWT)
@@ -312,6 +660,62 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run isolated API E2E
         run: pnpm --filter api test:e2e
+
+  phase20-182-isolated-recovery:
+    name: Task 182 isolated gateway HTTP quota, Redis outage and recovery
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs:
+      - ci
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact pull request commit
+        uses: actions/checkout@v7
+      - name: Build and test isolated gateway + Redis without DEV impact
+        run: bash infrastructure/scripts/verify/phase20-182-isolated.sh
+
+  phase20-182-final-dev:
+    name: Task 182 final bounded public DEV 429 acceptance
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-182-final-dev]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: phase20-182-final-dev
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v7
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Read-only verify active DEV gateway and API rate limiter
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-182-final-preflight.sh"
+      - name: Controlled public login, registration, reset, comments and reports quotas
+        run: node infrastructure/scripts/verify/phase20-182-public-quotas.mjs
 
   phase20-178-dev-http:
     name: Task 178 real DEV Keycloak HTTP acceptance (synthetic users)
@@ -385,6 +789,42 @@ jobs:
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
             "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-matrix.sh"
 
+  phase20-186-dev-session-revoke:
+    name: Task 186 DEV real Keycloak PKCE session revocation & recovery (synthetic users)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-186-dev-session-revoke]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: phase20-186-dev-session-revoke
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Exercise red-card ban, session revoke and BANNED access denial on DEV
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-session-revoke.sh"
+
   phase20-180-dev-http:
     name: Task 180 real DEV BANNED handling acceptance (synthetic users)
     needs:
@@ -457,6 +897,294 @@ jobs:
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
             "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-ip-hashing.sh"
 
+  phase20-189-dev-appeals:
+    name: Task 189 DEV read-only appeals identity and privacy
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-189-dev-appeals]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase20-189-dev-appeals
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify compiled appeals identity, role gates and anonymous 401 (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-189-appeals.sh"
+
+  phase20-190-dev-four-eyes:
+    name: Task 190 DEV read-only four-eyes policy and permissions
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-190-dev-four-eyes]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase20-190-dev-four-eyes
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify compiled appeal review policy, role gates and anonymous 401 (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-190-four-eyes.sh"
+
+  phase20-191-dev-worker:
+    name: Task 191 DEV synthetic live worker expiration and cleanup
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-191-dev-worker]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: phase20-191-dev-worker
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify live DEV worker 60-second expiration with disposable fixtures and strict cleanup
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-191-worker.sh"
+
+  phase20-188-dev-history:
+    name: Task 188 DEV read-only account history RBAC/privacy
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-188-dev-history]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase20-188-dev-history
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify compiled user moderation history access (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-188-history.sh"
+
+  phase20-187-dev-dashboard:
+    name: Task 187 DEV read-only moderation dashboard RBAC/privacy
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-187-dev-dashboard]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase20-187-dev-dashboard
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify compiled moderation dashboard with role split and privacy (read-only)
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-187-dashboard.sh"
+
+  phase20-185-dev-smoke:
+    name: Task 185 DEV synthetic RED-linked temporary IP protection (cleanup required)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-185-dev-smoke]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase20-185-dev-smoke
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify compiled optional RED IP protection, isolated synthetic users and full cleanup
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-185-smoke.sh"
+
+  phase20-184-dev-smoke:
+    name: Task 184 DEV synthetic manual IP ban and revoke (cleanup required)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-184-dev-smoke]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase20-184-dev-smoke
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify compiled manual ban and reversal with synthetic actor and cleanup
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-184-smoke.sh"
+
+  phase20-183-dev-smoke:
+    name: Task 183 DEV synthetic runtime smoke (no active IP blocks)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase20-183-dev-smoke]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase20-183-dev-smoke
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify compiled temporary-IP-block service using synthetic HMAC, Redis and read-only DB
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-183-smoke.sh"
+
   phase20-182-dev-api:
     name: Task 182 DEV API rate-limit smoke (synthetic Redis data)
     needs:
@@ -512,6 +1240,444 @@ jobs:
       - name: Checkout exact tested commit
         uses: actions/checkout@v7
       - name: Prune only unchanged heads of merged PRs, preserving unmerged work
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: node infrastructure/scripts/maintenance/prune-merged-branches.mjs
+
+  phase21-dev-seed-audit:
+    name: Phase 21 DEV sport-data provenance audit (read-only)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase21-dev-seed-audit]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: phase21-dev-seed-audit
+      cancel-in-progress: false
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Check seeded sport data without modifying DEV
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase21-seed-audit.sh"
+
+  dev-residual-services-inventory:
+    name: Read-only DEV identity, objects, search, cache and mail inventory
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[dev-residual-inventory]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dev-residual-services-inventory
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure isolated DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Aggregate DEV sidecar contents without any mutation or personal information
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_TARGET=DEV bash ./infrastructure/scripts/verify/dev-residual-services-readonly.sh"
+
+  dev-storage-cache-deep-inventory:
+    name: Verify all DEV MinIO buckets and Redis key classes (read-only)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[dev-storage-deep-audit]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dev-storage-cache-deep-inventory
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure pinned DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Count all isolated DEV buckets, object versions, multipart and Redis classes
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_STORAGE_AUDIT_TARGET=DEV bash ./infrastructure/scripts/verify/dev-storage-cache-readonly.sh"
+
+  phase0-21-dev-data-audit:
+    name: Phase 0-21 DEV cross-module synthetic-data inventory (read-only)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase0-21-dev-readonly-audit]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: phase0-21-dev-data-audit
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure private DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Count residual DEV fixtures and seed account references without writing
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase0-21-data-audit.sh"
+
+  phase0-21-dev-synthetic-cleanup:
+    name: Phase 0-21 DEV guarded synthetic accounts, articles and comments cleanup
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase0-21-dev-synthetic-cleanup]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    concurrency:
+      group: phase0-21-dev-synthetic-cleanup
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Back up app and Keycloak databases, remove only proven DEV test data
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' PHASE021_CLEANUP_MODE=apply bash ./infrastructure/scripts/maintenance/dev-phase0-21-synthetic-cleanup.sh"
+
+  dev-keycloak-delete-plan:
+    name: Read-only DEV Keycloak candidate enumeration with SQL/API parity
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[dev-keycloak-cleanup-plan]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dev-complete-residual-reset
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Compare and assess all DEV realm identities without deletion
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_KEYCLOAK_CLEAR_MODE=plan bash ./infrastructure/scripts/maintenance/dev-residual-clear-keycloak.sh"
+
+  dev-residual-reset-preflight:
+    name: DEV-only external data reset preflight (strictly read-only)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[dev-residual-plan]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dev-complete-residual-reset
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure isolated DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Validate exact DEV identity, mounts and disabled schedulers without modifying data
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_RESET_TARGET=DEV DEV_RESIDUAL_RESET_MODE=plan bash ./infrastructure/scripts/maintenance/dev-residual-reset.sh"
+
+  dev-residual-reset-apply:
+    name: DEV-only complete residual data reset (private backups, explicit approval)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[dev-residual-reset]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: dev-complete-residual-reset
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure isolated DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Back up and clear only isolated DEV application and sidecar data
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_RESET_TARGET=DEV DEV_RESIDUAL_RESET_MODE=apply DEV_RESIDUAL_RESET_CONFIRM=CLEAR_DEV_ONLY_RESIDUAL_DATA bash ./infrastructure/scripts/maintenance/dev-residual-reset.sh"
+
+  dev-full-app-db-reset:
+    name: Reset DEV application database with verified private backups
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[dev-full-app-reset]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: dev-full-app-db-reset
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure pinned DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Reset only DEV application data after exact SHA, locks and verified backups
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_FULL_RESET_TARGET=DEV DEV_FULL_RESET_MODE=apply DEV_FULL_RESET_CONFIRM=RESET_ALL_DEV_APPLICATION_DATA bash ./infrastructure/scripts/maintenance/dev-full-app-reset.sh"
+
+  phase21-dev-seed-cleanup:
+    name: Phase 21 DEV guarded seed cleanup (private backup, exact fingerprints)
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase21-dev-seed-cleanup]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: phase21-dev-seed-cleanup
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure DEV-only SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Back up and remove only verified DEV seed records
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' PHASE21_CLEANUP_MODE=apply bash ./infrastructure/scripts/maintenance/dev-phase21-seed-cleanup.sh"
+
+  phase21-branch-cleanup:
+    name: Prune verified merged branches after authorized Phase 21 merge
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase21-branch-cleanup]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v7
+      - name: Delete only unchanged and merged PR source branches
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: node infrastructure/scripts/maintenance/prune-merged-branches.mjs
+
+  phase22-archive-branches:
+    name: Archive and prune 11 explicitly reviewed stale branches
+    needs:
+      - deploy-dev
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      contains(github.event.head_commit.message, '[phase22-archive-branches]') &&
+      needs.deploy-dev.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency:
+      group: phase22-archive-branches
+      cancel-in-progress: false
+    steps:
+      - name: Checkout exact CI-tested develop commit
+        uses: actions/checkout@v7
+      - name: Archive unchanged legacy branch tips as verified recovery tags, then delete
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: node infrastructure/scripts/maintenance/archive-legacy-branches-20261112.mjs
+      - name: Prune unchanged fully merged PR branch tips (including cleanup PR)
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}

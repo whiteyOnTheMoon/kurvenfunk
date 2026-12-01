@@ -1,5 +1,6 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { Injectable } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface SyncedUser {
   id: string;
@@ -12,8 +13,8 @@ export interface SyncedUser {
 }
 
 @Injectable()
-export class UsersService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class UsersService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async syncKeycloakUser(keycloakSubject: string): Promise<SyncedUser> {
     const user = await this.database.user.upsert({
@@ -51,9 +52,5 @@ export class UsersService implements OnModuleDestroy {
       onboardingCompleted: user.onboardingCompleted,
       roles: user.roleAssignments.map((assignment) => assignment.role),
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

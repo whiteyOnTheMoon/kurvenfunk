@@ -3,9 +3,9 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const DEFAULT_JOB_LIMIT = 30;
 const MAX_JOB_LIMIT = 100;
@@ -16,8 +16,8 @@ export interface ImportJobListOptions {
 }
 
 @Injectable()
-export class ImportsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ImportsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async getOverview() {
     const [
@@ -315,6 +315,7 @@ export class ImportsService implements OnModuleDestroy {
   async getReviewQueue() {
     return this.database.importRecord.findMany({
       where: {
+        recordType: 'NEWS_ARTICLE',
         status: 'REVIEW_REQUIRED',
         reviewDecision: null,
       },
@@ -390,6 +391,15 @@ export class ImportsService implements OnModuleDestroy {
               throw new NotFoundException({
                 code: 'IMPORT_RECORD_NOT_FOUND',
                 message: 'Import record not found',
+              });
+            }
+
+            // This endpoint belongs to editorial news review; only the dedicated
+            // admin-only correction API may decide synthetic sports records.
+            if (record.recordType !== 'NEWS_ARTICLE') {
+              throw new BadRequestException({
+                code: 'IMPORT_REVIEW_NOT_ARTICLE',
+                message: 'Sportdaten erfordern die separate Admin-Korrekturschnittstelle.',
               });
             }
 
@@ -606,9 +616,5 @@ export class ImportsService implements OnModuleDestroy {
     } catch {
       return null;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { z } from 'zod';
+import { IpLimited } from '../bans/ip-limited.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthGuard } from '../auth/auth.guard';
 import { PERMISSIONS } from '../permissions/permissions.constants';
@@ -65,6 +66,7 @@ export class ReactionSummariesController {
 }
 
 @Controller('comments/:commentId/votes')
+@IpLimited('comments')
 export class ReactionsController {
   constructor(private readonly reactionsService: ReactionsService) {}
 

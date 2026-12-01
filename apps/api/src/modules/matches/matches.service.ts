@@ -1,5 +1,6 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface MatchDetailClub {
   id: string;
@@ -81,8 +82,8 @@ export interface MatchDetail {
 }
 
 @Injectable()
-export class MatchesService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class MatchesService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async findSchedule(competitionSlug = 'austrian-bundesliga'): Promise<MatchSchedule> {
     const season = await this.database.season.findFirst({
@@ -231,6 +232,7 @@ export class MatchesService implements OnModuleDestroy {
           where: {
             status: 'PUBLISHED',
             deletedAt: null,
+            publishedAt: { lte: new Date() },
           },
           orderBy: {
             publishedAt: 'desc',
@@ -260,9 +262,5 @@ export class MatchesService implements OnModuleDestroy {
       ...data,
       news: articles,
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

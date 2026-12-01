@@ -42,11 +42,77 @@ export {
   type UpdateCategoryInput,
 } from './category.js';
 export {
+  createForumCategorySchema,
+  updateForumCategorySchema,
+  type CreateForumCategoryInput,
+  type UpdateForumCategoryInput,
+} from './forum-category.js';
+export {
+  FORUM_THREAD_TITLE_MAX_LENGTH,
+  FORUM_THREAD_BODY_MAX_LENGTH,
+  createForumThreadSchema,
+  createForumReplySchema,
+  setForumReadPositionSchema,
+  lockForumThreadSchema,
+  moveForumThreadSchema,
+  mergeForumThreadSchema,
+  type MergeForumThreadInput,
+  type MoveForumThreadInput,
+  type LockForumThreadInput,
+  type SetForumReadPositionInput,
+  type CreateForumThreadInput,
+  type CreateForumReplyInput,
+} from './forum-thread.js';
+export {
   createTagSchema,
   updateTagSchema,
   type CreateTagInput,
   type UpdateTagInput,
 } from './tag.js';
+export {
+  createCompetitionSchema,
+  updateCompetitionSchema,
+  type CreateCompetitionInput,
+  type UpdateCompetitionInput,
+} from './competition.js';
+export {
+  createSeasonSchema,
+  updateSeasonSchema,
+  seasonStatusSchema,
+  type CreateSeasonInput,
+  type UpdateSeasonInput,
+} from './season.js';
+export {
+  clubColorSchema,
+  createClubSchema,
+  updateClubSchema,
+  type CreateClubInput,
+  type UpdateClubInput,
+} from './club-management.js';
+export {
+  fixtureStatusSchema,
+  createFixtureSchema,
+  updateFixtureSchema,
+  type CreateFixtureInput,
+  type UpdateFixtureInput,
+} from './match-management.js';
+export {
+  resultStatusSchema,
+  updateMatchResultSchema,
+  type UpdateMatchResultInput,
+} from './match-result.js';
+export {
+  createStandingSchema,
+  updateStandingSchema,
+  type CreateStandingInput,
+  type UpdateStandingInput,
+} from './standing-management.js';
+export {
+  standingCalculationPreviewSchema,
+  standingCalculationApplySchema,
+  type StandingCalculationPreviewInput,
+  type StandingCalculationApplyInput,
+} from './standing-calculation.js';
 export * from './media.js';
 export {
   COMMENT_BODY_MAX_LENGTH,

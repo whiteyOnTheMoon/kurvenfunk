@@ -1,10 +1,9 @@
-import { createPrismaClient, type DatabaseClient, Prisma } from '@kurvenfunk/database';
+import { type DatabaseClient, Prisma } from '@kurvenfunk/database';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
 import type {
   ArticlePublicationStatus,
@@ -16,6 +15,7 @@ import {
   createCursorPaginatedResult,
   type CursorPaginatedResult,
 } from '../../common/pagination/cursor-pagination';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export type NewsPriority = 'FAVORITE_CLUB' | 'COMPETITION' | 'GENERAL' | 'TOP_NEWS' | 'RECENT';
 
@@ -36,7 +36,7 @@ export interface PrioritizedNewsOptions {
 }
 
 export interface NeutralNewsOptions {
-  competitionId: string;
+  competitionId: string | null;
   limit?: number;
 }
 
@@ -88,7 +88,7 @@ export interface StartpageNews {
     name: string;
     shortName: string | null;
     slug: string;
-  };
+  } | null;
   articles: PrioritizedArticle[];
 }
 
@@ -128,7 +128,7 @@ function storedJsonToPrismaInput(value: Prisma.JsonValue): Prisma.InputJsonValue
 }
 
 @Injectable()
-export class ArticlesService implements OnModuleDestroy {
+export class ArticlesService {
   private async validateClubIds(clubIds: string[]) {
     if (clubIds.length === 0) {
       return;
@@ -309,7 +309,7 @@ export class ArticlesService implements OnModuleDestroy {
     }
   }
 
-  private readonly database: DatabaseClient = createPrismaClient();
+  private readonly database: DatabaseClient = apiDatabase();
 
   async create(input: CreateArticleInput, authorId: string) {
     const existing = await this.database.article.findUnique({
@@ -989,7 +989,7 @@ export class ArticlesService implements OnModuleDestroy {
   }
 
   async getStartpageNews(options: StartpageNewsOptions): Promise<StartpageNews> {
-    const competition = await this.database.competition.findUniqueOrThrow({
+    const competition = await this.database.competition.findUnique({
       where: {
         slug: options.competitionSlug,
       },
@@ -1000,6 +1000,17 @@ export class ArticlesService implements OnModuleDestroy {
         slug: true,
       },
     });
+
+    // A newly reset DEV database has no competition rows. This is an empty feed,
+    // not an application error; do not fabricate competition or sports data.
+    if (!competition) {
+      return {
+        variant: 'NEUTRAL',
+        favoriteClub: null,
+        competition: null,
+        articles: await this.getNeutralNews({ competitionId: null, limit: options.limit }),
+      };
+    }
 
     if (options.fanPreference === 'CLUB' && options.favoriteClubId) {
       const favoriteClub = await this.database.club.findUnique({
@@ -1152,16 +1163,11 @@ export class ArticlesService implements OnModuleDestroy {
         where: {
           ...baseWhere,
           isTopNews: false,
-          OR: [
-            {
-              competitionId: null,
-            },
-            {
-              competitionId: {
-                not: options.competitionId,
-              },
-            },
-          ],
+          ...(options.competitionId
+            ? {
+                OR: [{ competitionId: null }, { competitionId: { not: options.competitionId } }],
+              }
+            : {}),
         },
         select: articleSelect,
         orderBy: {
@@ -1169,18 +1175,20 @@ export class ArticlesService implements OnModuleDestroy {
         },
         take: limit,
       }),
-      this.database.article.findMany({
-        where: {
-          ...baseWhere,
-          isTopNews: false,
-          competitionId: options.competitionId,
-        },
-        select: articleSelect,
-        orderBy: {
-          publishedAt: 'desc',
-        },
-        take: limit,
-      }),
+      options.competitionId
+        ? this.database.article.findMany({
+            where: {
+              ...baseWhere,
+              isTopNews: false,
+              competitionId: options.competitionId,
+            },
+            select: articleSelect,
+            orderBy: {
+              publishedAt: 'desc',
+            },
+            take: limit,
+          })
+        : Promise.resolve([] as SelectedArticle[]),
     ]);
 
     return this.buildNeutralFeed(topArticles, recentArticles, competitionArticles, limit);
@@ -1313,9 +1321,5 @@ export class ArticlesService implements OnModuleDestroy {
         },
       ];
     });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

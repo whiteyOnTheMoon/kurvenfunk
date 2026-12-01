@@ -190,9 +190,4 @@ describe('LimitedSanctionsService', () => {
     tx.notification.create.mockRejectedValueOnce(new Error('Notification failed'));
     await expect(service.create(command())).rejects.toThrow('Notification failed');
   });
-
-  it('disconnects from the database on shutdown', async () => {
-    await service.onModuleDestroy();
-    expect(disconnect).toHaveBeenCalledTimes(1);
-  });
 });

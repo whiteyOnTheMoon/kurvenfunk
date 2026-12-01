@@ -347,10 +347,4 @@ describe('ReportsService', () => {
 
     expect(database.auditLog.create).not.toHaveBeenCalled();
   });
-
-  it('disconnects the database on shutdown', async () => {
-    await service.onModuleDestroy();
-
-    expect(database.$disconnect).toHaveBeenCalledTimes(1);
-  });
 });

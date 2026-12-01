@@ -34,13 +34,31 @@ services:
       - '127.0.0.1:3100:3000'
 
   api:
+    environment:
+      # DEV shows only authoritative data; synthetic imports run only in isolated CI.
+      SPORTS_FAKE_PROVIDER_ENABLED: 'false'
     ports:
       - '127.0.0.1:3101:3000'
+
+  worker:
+    environment:
+      # Keep DEV empty after the authorized reset; no automatic re-import.
+      # Never fall back to the shared Compose fake-news provider in DEV.
+      NEWS_IMPORT_PROVIDER: 'ots'
+      NEWS_IMPORT_SCHEDULER_ENABLED: 'false'
+      SPORTS_FAKE_PROVIDER_ENABLED: 'false'
+      SPORTS_IMPORT_SCHEDULER_ENABLED: 'false'
+      SPORTS_IMPORT_LIVE_ENABLED: 'false'
+      SPORTS_IMPORT_FIXTURES_INTERVAL_MS: ${SPORTS_IMPORT_FIXTURES_INTERVAL_MS:-43200000}
+      SPORTS_IMPORT_RESULTS_INTERVAL_MS: ${SPORTS_IMPORT_RESULTS_INTERVAL_MS:-900000}
+      SPORTS_IMPORT_LIVE_INTERVAL_MS: ${SPORTS_IMPORT_LIVE_INTERVAL_MS:-60000}
 
   keycloak:
     environment:
       KC_HOSTNAME: https://auth-dev.kurvenfunk.at
       KC_PROXY_HEADERS: xforwarded
+    volumes:
+      - ./infrastructure/keycloak/themes/kurvenfunk:/opt/keycloak/themes/kurvenfunk:ro
     ports:
       - '127.0.0.1:3102:8080'
 

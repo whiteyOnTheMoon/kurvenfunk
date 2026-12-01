@@ -69,6 +69,10 @@ model User {
   moderationCardsIssued   ModerationCard[] @relation("CardModerator")
   moderationCardsRevoked  ModerationCard[] @relation("CardRevokedBy")
 
+  appealsFiled    Appeal[] @relation("AppealFiledBy")
+  appealsReviewed Appeal[] @relation("AppealReviewedBy")
+  appealsProposed Appeal[] @relation("AppealProposedBy")
+
   sanctionsReceived Sanction[] @relation("SanctionTargetUser")
   sanctionsCreated  Sanction[] @relation("SanctionCreatedBy")
   sanctionsRevoked  Sanction[] @relation("SanctionRevokedBy")
@@ -917,6 +921,48 @@ model ModerationReport {
   @@index([reason, createdAt])
 }
 
+enum AppealStatus {
+  OPEN
+  PENDING_APPROVAL
+  ACCEPTED
+  REJECTED
+}
+
+enum AppealDecision {
+  ACCEPTED
+  REJECTED
+}
+
+model Appeal {
+  id               String       @id @default(uuid()) @db.Uuid
+  userId           String       @db.Uuid
+  moderationCardId String?      @db.Uuid
+  sanctionId       String?      @db.Uuid
+  reason           String
+  status           AppealStatus @default(OPEN)
+  reviewedById     String?      @db.Uuid
+  proposedById     String?      @db.Uuid
+  proposedDecision AppealDecision?
+  proposalNote     String?
+  proposedAt       DateTime?
+  decisionNote     String?
+  resolvedAt       DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  user           User            @relation("AppealFiledBy", fields: [userId], references: [id], onDelete: Restrict)
+  reviewedBy     User?           @relation("AppealReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  proposedBy     User?           @relation("AppealProposedBy", fields: [proposedById], references: [id], onDelete: SetNull)
+  moderationCard ModerationCard? @relation(fields: [moderationCardId], references: [id], onDelete: Restrict)
+  sanction       Sanction?       @relation(fields: [sanctionId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, moderationCardId])
+  @@unique([userId, sanctionId])
+  @@index([status, createdAt])
+  @@index([proposedById, status])
+  @@index([userId, createdAt])
+}
+
 model ModerationCard {
   id               String                         @id @default(uuid()) @db.Uuid
   userId           String                         @db.Uuid
@@ -942,6 +988,7 @@ model ModerationCard {
   revokedBy User? @relation("CardRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
 
   sanctions Sanction[]
+  appeals   Appeal[]
   auditLogs AuditLog[]
 
   @@index([userId, type])
@@ -982,6 +1029,7 @@ model Sanction {
   ipBlock      IPBlock?          @relation(fields: [ipBlockId], references: [id], onDelete: SetNull)
 
   auditLogs AuditLog[]
+  appeals   Appeal[]
 
   @@index([userId])
   @@index([userId, status])
@@ -1054,6 +1102,7 @@ enum AuditTargetType {
   MODERATION_REPORT
   MODERATION_CARD
   SANCTION
+  APPEAL
   IP_BLOCK
   COMMENT
   FORUM
@@ -1111,6 +1160,12 @@ enum AuditAction {
   ARTICLE_ARCHIVED
 
   ADMIN_CORRECTION
+
+  APPEAL_CREATED
+  APPEAL_DECISION_PROPOSED
+  APPEAL_DECISION_APPROVED
+  APPEAL_DECISION_RETURNED
+  APPEAL_RESOLVED
 }
 
 model AuditLog {
@@ -1202,6 +1257,7 @@ model Notification {
 
   user      User  @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
   actorUser User? @relation("NotificationActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  outbox    NotificationOutbox?
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
@@ -1209,6 +1265,23 @@ model Notification {
   @@index([sourceType, sourceId])
   @@index([actorUserId])
   @@index([expiresAt])
+}
+
+// Durable queue handoff: PostgreSQL is authoritative even when Redis is down.
+// processedAt means the queue consumer acknowledged this event, not email sent.
+model NotificationOutbox {
+  id             String   @id @default(uuid()) @db.Uuid
+  notificationId String   @unique @db.Uuid
+  attemptCount    Int      @default(0)
+  nextAttemptAt   DateTime @default(now())
+  lastErrorCode   String?
+  processedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([processedAt, nextAttemptAt])
 }
 
 model NotificationPreference {

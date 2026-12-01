@@ -28,12 +28,24 @@ const apiEnvSchema = z
       .regex(/^v[1-9][0-9]{0,2}$/)
       .default('v1'),
     IP_RATE_LIMIT_ENABLED: z.enum(['true', 'false']).default('false'),
+    // Opt-in only. Never auto-block shared IPs on basic rate-limit bursts.
+    IP_TEMP_BLOCK_ENABLED: z.enum(['true', 'false']).default('false'),
+    IP_TEMP_AUTO_BLOCK_ENABLED: z.enum(['true', 'false']).default('false'),
+    // Task 190: explicit opt-in; no existing appeal decisions are delayed by default.
+    APPEAL_FOUR_EYES_ENABLED: z.enum(['true', 'false']).default('false'),
+    // Phase 21.200: synthetic sports provider is off by default, NEVER allowed in production.
+    SPORTS_FAKE_PROVIDER_ENABLED: z.enum(['true', 'false']).default('false'),
     IP_HASH_PREVIOUS_KEYS_JSON: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.string().optional(),
     ),
 
     DATABASE_URL: z.string().url(),
+    // One shared pool per API process; keep API + worker below max_connections.
+    DATABASE_POOL_MAX: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().min(1).max(100).optional(),
+    ),
     WEB_URL: z.string().url(),
     KEYCLOAK_ISSUER: z.string().url(),
     KEYCLOAK_JWKS_URL: z.string().url(),
