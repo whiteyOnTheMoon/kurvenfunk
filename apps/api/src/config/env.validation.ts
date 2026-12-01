@@ -41,6 +41,11 @@ const apiEnvSchema = z
     ),
 
     DATABASE_URL: z.string().url(),
+    // One shared pool per API process; keep API + worker below max_connections.
+    DATABASE_POOL_MAX: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().min(1).max(100).optional(),
+    ),
     WEB_URL: z.string().url(),
     KEYCLOAK_ISSUER: z.string().url(),
     KEYCLOAK_JWKS_URL: z.string().url(),

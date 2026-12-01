@@ -1,12 +1,8 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { IpIdentityService } from './ip-identity.service';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export const TEMP_IP_DURATION_MS = {
   '15M': 15 * 60_000,
@@ -33,8 +29,8 @@ const REASON_PATTERN = /^[A-Z][A-Z0-9_]{1,79}$/u;
 
 /** Expiring IP blocks; no raw IP or secret is ever written to PostgreSQL. */
 @Injectable()
-export class TemporaryIpBlockService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class TemporaryIpBlockService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   constructor(private readonly identity: IpIdentityService) {}
 
@@ -343,9 +339,5 @@ export class TemporaryIpBlockService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

@@ -1,13 +1,9 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { IpIdentityService } from './ip-identity.service';
 import { TEMP_IP_DURATION_MS } from './temporary-ip-block.service';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export type RedCardIpProtectionDuration = '15M' | '1H' | '24H';
 
@@ -46,8 +42,8 @@ function validEvidence(reasonCode: string, moderatorNote: string): boolean {
  * IP identity is not evidence of account ownership (shared IP / CGNAT / VPN).
  */
 @Injectable()
-export class RedCardIpProtectionService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class RedCardIpProtectionService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   constructor(private readonly identity: IpIdentityService) {}
 
@@ -351,9 +347,5 @@ export class RedCardIpProtectionService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

@@ -225,9 +225,4 @@ describe('ImportReplayService', () => {
     );
     expect(database.auditLog.create).not.toHaveBeenCalled();
   });
-
-  it('disconnects its Prisma client on shutdown', async () => {
-    await service.onModuleDestroy();
-    expect(database.$disconnect).toHaveBeenCalledTimes(1);
-  });
 });

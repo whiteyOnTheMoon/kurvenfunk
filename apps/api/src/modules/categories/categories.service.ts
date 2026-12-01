@@ -1,15 +1,11 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import type { CreateCategoryInput, UpdateCategoryInput } from '@kurvenfunk/validation';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 @Injectable()
-export class CategoriesService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class CategoriesService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async findAll() {
     return this.database.category.findMany({
@@ -140,9 +136,5 @@ export class CategoriesService implements OnModuleDestroy {
         id,
       },
     });
-  }
-
-  async onModuleDestroy() {
-    await this.database.$disconnect();
   }
 }

@@ -139,9 +139,4 @@ describe('Task 189 appeal security and atomic submission', () => {
     ).rejects.toThrow();
     expect(database.$transaction).not.toHaveBeenCalled();
   });
-
-  it('disconnects its own database connection', async () => {
-    await service.onModuleDestroy();
-    expect(database.$disconnect).toHaveBeenCalledTimes(1);
-  });
 });

@@ -1,7 +1,7 @@
-import { createPrismaClient } from '@kurvenfunk/database';
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 type CheckStatus = 'ok' | 'error';
 
@@ -18,7 +18,7 @@ export interface ReadinessResult {
 
 @Injectable()
 export class HealthService implements OnModuleDestroy {
-  private readonly database = createPrismaClient();
+  private readonly database = apiDatabase();
   private readonly redis: Redis;
 
   constructor(private readonly configService: ConfigService) {
@@ -52,9 +52,7 @@ export class HealthService implements OnModuleDestroy {
     };
   }
 
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
-
+  onModuleDestroy(): void {
     if (this.redis.status !== 'end') {
       this.redis.disconnect();
     }

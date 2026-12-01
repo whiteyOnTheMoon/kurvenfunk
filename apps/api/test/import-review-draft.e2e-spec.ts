@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
 
+import { disconnectApiDatabase } from '../src/infrastructure/database/api-database';
 import { ImportsService } from '../src/modules/imports/imports.service';
 
 describe('Import review to editorial draft with disposable PostgreSQL', () => {
@@ -47,7 +48,7 @@ describe('Import review to editorial draft with disposable PostgreSQL', () => {
   });
 
   afterAll(async () => {
-    await service?.onModuleDestroy();
+    await disconnectApiDatabase();
     await database?.$disconnect();
   });
 

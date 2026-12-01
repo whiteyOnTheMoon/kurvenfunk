@@ -1,10 +1,9 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import {
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
 
 import { addCommentYellowCardBadges } from './comment-yellow-card';
@@ -16,6 +15,7 @@ import {
   type CommentPageCursor,
   type CommentPageSort,
 } from './comment-pagination';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export type CommentCreateUserStatus = 'ACTIVE' | 'LIMITED' | 'BANNED';
 
@@ -84,8 +84,8 @@ export interface PaginatedComment {
 }
 
 @Injectable()
-export class CommentsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class CommentsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   constructor(private readonly spamProtection: CommentSpamProtectionService) {}
 
@@ -859,9 +859,5 @@ export class CommentsService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

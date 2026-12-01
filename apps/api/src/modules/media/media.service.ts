@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import type {
   MediaListQueryInput,
   MediaUploadMetadataInput,
@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 
 import { STORAGE_SERVICE, type StorageService } from '../../infrastructure/storage/storage.types';
 import { validateAndNormalizeImage } from './image-validation';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -29,7 +30,7 @@ export interface UploadedMediaFile {
 
 @Injectable()
 export class MediaService {
-  private readonly database: DatabaseClient = createPrismaClient();
+  private readonly database: DatabaseClient = apiDatabase();
 
   constructor(
     @Inject(STORAGE_SERVICE)

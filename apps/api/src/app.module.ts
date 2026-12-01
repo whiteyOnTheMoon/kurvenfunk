@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APPLICATION_QUEUE_NAMES, DEFAULT_JOB_OPTIONS } from '@kurvenfunk/types';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { validateEnvironment } from './config/env.validation';
+import { ApiDatabaseModule } from './infrastructure/database/api-database.lifecycle';
 import { AdminModule } from './modules/admin/admin.module';
 import { AppealsModule } from './modules/appeals/appeals.module';
 import { ArticlesModule } from './modules/articles/articles.module';
@@ -55,6 +56,8 @@ import { UsersModule } from './modules/users/users.module';
         },
       }),
     }),
+
+    ApiDatabaseModule,
 
     BullModule.registerQueue(
       ...APPLICATION_QUEUE_NAMES.map((name) => ({

@@ -239,9 +239,4 @@ describe('Phase 22.222 ForumPostReportsService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(database.moderationReport.updateMany).not.toHaveBeenCalled();
   });
-
-  it('disconnects its Prisma client at shutdown', async () => {
-    await service.onModuleDestroy();
-    expect(database.$disconnect).toHaveBeenCalledTimes(1);
-  });
 });

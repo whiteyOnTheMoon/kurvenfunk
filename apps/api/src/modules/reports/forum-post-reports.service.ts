@@ -3,11 +3,11 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 
 import type { CommentReportResolution, ReportReason } from './reports.service';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface CreateForumPostReportCommand {
   forumSlug: string;
@@ -44,8 +44,8 @@ function missingPost(): NotFoundException {
  * stream and dashboard. No competing report store or DEV demo records.
  */
 @Injectable()
-export class ForumPostReportsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ForumPostReportsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async createReport(command: CreateForumPostReportCommand) {
     if (command.userStatus === 'BANNED') {
@@ -286,9 +286,5 @@ export class ForumPostReportsService implements OnModuleDestroy {
         },
       });
     });
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

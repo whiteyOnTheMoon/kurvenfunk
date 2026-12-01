@@ -1,5 +1,6 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { Injectable } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 /**
  * Task 187 – bounded, read-only moderation overview.
@@ -8,8 +9,8 @@ import { Injectable, type OnModuleDestroy } from '@nestjs/common';
  * Task 189 adds the persisted and permission-gated appeal queue.
  */
 @Injectable()
-export class ModerationDashboardService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ModerationDashboardService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async overview() {
     const now = new Date();
@@ -140,9 +141,5 @@ export class ModerationDashboardService implements OnModuleDestroy {
       recentBlocks,
       note: 'NETWORK_ADDRESS_NOT_DISPLAYED' as const,
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

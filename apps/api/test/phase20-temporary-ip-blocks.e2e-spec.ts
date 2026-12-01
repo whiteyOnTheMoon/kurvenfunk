@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
 import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { disconnectApiDatabase } from '../src/infrastructure/database/api-database';
 import { Controller, Get, type INestApplication, Post } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { APP_GUARD, Reflector } from '@nestjs/core';
@@ -83,7 +84,7 @@ describe('Task 183 isolated temporary IP block lifecycle and HTTP enforcement', 
 
   afterAll(async () => {
     await app?.close();
-    await service?.onModuleDestroy();
+    await disconnectApiDatabase();
     await db?.$disconnect();
   });
 

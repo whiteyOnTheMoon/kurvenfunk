@@ -8,11 +8,12 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 
 import { KeycloakSessionRevoker } from './keycloak-session-revoker';
 import type { CreateYellowCardInput } from './moderation.controller';
 import { countRelevantYellowCards, getYellowCardCounterStage } from './yellow-card-counter';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface CreateYellowCardCommand extends CreateYellowCardInput {
   moderatorId: string;
@@ -20,7 +21,7 @@ export interface CreateYellowCardCommand extends CreateYellowCardInput {
 
 @Injectable()
 export class ModerationService implements OnModuleDestroy, OnModuleInit {
-  private readonly database: DatabaseClient = createPrismaClient();
+  private readonly database: DatabaseClient = apiDatabase();
   private readonly logger = new Logger(ModerationService.name);
   private retryTimer?: NodeJS.Timeout;
   private retryInProgress = false;
@@ -450,10 +451,9 @@ export class ModerationService implements OnModuleDestroy, OnModuleInit {
     return { ...publicResult, sessionRevocation };
   }
 
-  async onModuleDestroy(): Promise<void> {
+  onModuleDestroy(): void {
     if (this.retryTimer) {
       clearInterval(this.retryTimer);
     }
-    await this.database.$disconnect();
   }
 }

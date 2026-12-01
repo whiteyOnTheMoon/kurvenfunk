@@ -1,12 +1,12 @@
-import { createPrismaClient, type DatabaseClient, type Prisma } from '@kurvenfunk/database';
+import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
 import type { CreateFixtureInput, UpdateFixtureInput } from '@kurvenfunk/validation';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const fixtureSelect = {
   id: true,
@@ -73,8 +73,8 @@ function snapshot(fixture: {
 }
 
 @Injectable()
-export class MatchManagementService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class MatchManagementService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async findForSeason(seasonId: string) {
     const season = await this.database.season.findUnique({
@@ -264,9 +264,5 @@ export class MatchManagementService implements OnModuleDestroy {
       if (databaseCode(error, 'P2025')) throw matchNotFound();
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

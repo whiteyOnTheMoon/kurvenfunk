@@ -1,5 +1,6 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { Injectable } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface StandingListItem {
   id: string;
@@ -42,8 +43,8 @@ export interface StandingsResponse {
 }
 
 @Injectable()
-export class StandingsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class StandingsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async findCurrent(competitionSlug: string): Promise<StandingsResponse | null> {
     const competition = await this.database.competition.findUnique({
@@ -147,9 +148,5 @@ export class StandingsService implements OnModuleDestroy {
       stage,
       standings,
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

@@ -189,7 +189,7 @@ describe('Task 187 moderation dashboard authorization and privacy', () => {
     });
   });
 
-  it('routes reads into separate service methods and closes the database', async () => {
+  it('routes reads into separate service methods', async () => {
     const view = jest.fn().mockResolvedValue({ counts: {} });
     const network = jest.fn().mockResolvedValue({ counts: {} });
     const controller = new ModerationDashboardController({
@@ -200,7 +200,5 @@ describe('Task 187 moderation dashboard authorization and privacy', () => {
     await controller.ipBlocksSummary();
     expect(view).toHaveBeenCalledTimes(1);
     expect(network).toHaveBeenCalledTimes(1);
-    await service.onModuleDestroy();
-    expect(database.$disconnect).toHaveBeenCalledTimes(1);
   });
 });

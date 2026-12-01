@@ -3,9 +3,9 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 type VoteType = 'UPVOTE' | 'DOWNVOTE';
 type UserStatus = 'ACTIVE' | 'LIMITED' | 'BANNED';
@@ -21,8 +21,8 @@ interface SetVoteCommand extends VoteCommand {
 }
 
 @Injectable()
-export class ReactionsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ReactionsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   private async requireVisibleComment(commentId: string) {
     const comment = await this.database.comment.findUnique({
@@ -317,9 +317,5 @@ export class ReactionsService implements OnModuleDestroy {
       })),
       nextCursor: hasMore && last ? last.id : null,
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

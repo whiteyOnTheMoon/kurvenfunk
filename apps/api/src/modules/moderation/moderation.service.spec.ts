@@ -608,7 +608,7 @@ describe('ModerationService – Yellow Cards', () => {
       where: { id: 'pending-restart' },
       data: { metadata: { reasonCode: 'SEVERE_ABUSE', sessionRevocation: 'REVOKED' } },
     });
-    await service.onModuleDestroy();
+    service.onModuleDestroy();
   });
 
   it('keeps pending work during a Keycloak failure, then retries it after recovery', async () => {
@@ -665,9 +665,9 @@ describe('ModerationService – Yellow Cards', () => {
     expect(notificationFindMany).toHaveBeenCalledTimes(3);
   });
 
-  it('disconnects the database during shutdown', async () => {
-    await service.onModuleDestroy();
+  it('leaves the shared API database connected during shutdown', () => {
+    service.onModuleDestroy();
 
-    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(disconnect).not.toHaveBeenCalled();
   });
 });

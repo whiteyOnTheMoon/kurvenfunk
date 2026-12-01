@@ -1,5 +1,5 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { Injectable } from '@nestjs/common';
 
 import {
   encodeNotificationCursor,
@@ -7,10 +7,11 @@ import {
   parseNotificationFilter,
   parseNotificationLimit,
 } from './notification-inbox-pagination';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 @Injectable()
-export class NotificationInboxService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class NotificationInboxService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async listForUser(
     userId: string,
@@ -79,9 +80,5 @@ export class NotificationInboxService implements OnModuleDestroy {
       },
     });
     return { count };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

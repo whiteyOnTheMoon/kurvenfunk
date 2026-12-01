@@ -3,9 +3,9 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const DEFAULT_JOB_LIMIT = 30;
 const MAX_JOB_LIMIT = 100;
@@ -16,8 +16,8 @@ export interface ImportJobListOptions {
 }
 
 @Injectable()
-export class ImportsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class ImportsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async getOverview() {
     const [
@@ -616,9 +616,5 @@ export class ImportsService implements OnModuleDestroy {
     } catch {
       return null;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

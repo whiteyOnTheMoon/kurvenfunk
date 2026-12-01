@@ -1,10 +1,6 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export type SportsCorrectionEntity = 'CLUB' | 'MATCH';
 export type SportsCorrectionDecision = 'MATCH' | 'REJECT';
@@ -23,8 +19,8 @@ const REVIEW_STATUSES = ['PENDING', 'UNMATCHED', 'AMBIGUOUS', 'REVIEW_REQUIRED']
  * canonical clubs, fixtures, results or standings.
  */
 @Injectable()
-export class SportsCorrectionsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class SportsCorrectionsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async list(status: 'review' | 'all', limit: number) {
     return this.database.entityMatch.findMany({
@@ -308,9 +304,5 @@ export class SportsCorrectionsService implements OnModuleDestroy {
 
   private isUuid(value: string): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

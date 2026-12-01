@@ -3,11 +3,11 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  type OnModuleDestroy,
 } from '@nestjs/common';
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 
 import type { LimitedSanctionInput } from './limited-sanctions.controller';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface CreateLimitedSanctionCommand extends LimitedSanctionInput {
   moderatorId: string;
@@ -21,8 +21,8 @@ const DURATION_HOURS: Readonly<Record<LimitedSanctionInput['duration'], number>>
 };
 
 @Injectable()
-export class LimitedSanctionsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class LimitedSanctionsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async create(command: CreateLimitedSanctionCommand) {
     if (command.userId === command.moderatorId) {
@@ -164,9 +164,5 @@ export class LimitedSanctionsService implements OnModuleDestroy {
       },
       { isolationLevel: 'ReadCommitted' },
     );
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

@@ -1,5 +1,6 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable, NotFoundException, type OnModuleDestroy } from '@nestjs/common';
+import { type DatabaseClient } from '@kurvenfunk/database';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const PAGE_LIMIT = 50;
 const QUERY_LIMIT = PAGE_LIMIT + 1;
@@ -16,8 +17,8 @@ function capped<T>(items: T[]) {
  * ONLY at this endpoint, never via the public dashboard.
  */
 @Injectable()
-export class UserModerationHistoryService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class UserModerationHistoryService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async history(userId: string) {
     const user = await this.database.user.findUnique({
@@ -122,9 +123,5 @@ export class UserModerationHistoryService implements OnModuleDestroy {
       statusEvents: capped(statusEvents),
       privacy: { restrictedTo: 'user.warn' as const, ipDetails: false },
     };
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

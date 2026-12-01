@@ -1,11 +1,7 @@
-import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { type DatabaseClient } from '@kurvenfunk/database';
 import type { CreateCompetitionInput, UpdateCompetitionInput } from '@kurvenfunk/validation';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface CompetitionListItem {
   id: string;
@@ -31,8 +27,8 @@ function isDatabaseError(error: unknown, code: string): boolean {
 }
 
 @Injectable()
-export class CompetitionsService implements OnModuleDestroy {
-  private readonly database: DatabaseClient = createPrismaClient();
+export class CompetitionsService {
+  private readonly database: DatabaseClient = apiDatabase();
 
   async findAll(): Promise<CompetitionListItem[]> {
     return this.database.competition.findMany({
@@ -174,9 +170,5 @@ export class CompetitionsService implements OnModuleDestroy {
       }
       throw error;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.database.$disconnect();
   }
 }

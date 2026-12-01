@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { createPrismaClient, type DatabaseClient } from '@kurvenfunk/database';
+import { disconnectApiDatabase } from '../src/infrastructure/database/api-database';
 import { NOTIFICATION_SOURCE_TYPES, NOTIFICATION_TYPES } from '@kurvenfunk/types';
 
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
@@ -42,7 +43,7 @@ describe('Phase 23.224 – isolated notification taxonomy and durable event dedu
       await database.user.deleteMany({ where: { id: { in: userIds } } });
       await database.$disconnect();
     }
-    if (service) await service.onModuleDestroy();
+    await disconnectApiDatabase();
   });
 
   it('matches both actual PostgreSQL enums exactly', async () => {
