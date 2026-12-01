@@ -27,7 +27,7 @@ Mailer-App **nur auf dieses eine Postfach** eingrenzen. Anleitung:
 1. Bei einem Transaktionsmail-Anbieter (zum Beispiel Brevo oder Resend) ein
    Konto und einen **ausschließlich für KURVENFUNK vorgesehenen SMTP-Key**
    anlegen. Provider-Zugriff und Secrets getrennt nach Umgebung.
-2. Absenderadresse wie `no-reply@kurvenfunk.at` und die zugehörige
+2. Absenderadresse wie `noreply@kurvenfunk.at` und die zugehörige
    Absenderdomain beim Anbieter verifizieren.
 3. Im Cloudflare-DNS die vom Anbieter vorgegebenen DKIM- und
    SPF-Einträge setzen; bestehenden SPF-Eintrag **ergänzen statt einen zweiten
@@ -48,9 +48,9 @@ mit Dateirechten `0600`:
 
 ```dotenv
 MAIL_TRANSPORT=smtp
-MAIL_FROM=no-reply@kurvenfunk.at
+MAIL_FROM=noreply@kurvenfunk.at
 MAIL_FROM_NAME=KURVENFUNK
-MAIL_REPLY_TO=no-reply@kurvenfunk.at
+MAIL_REPLY_TO=noreply@kurvenfunk.at
 MAIL_SMTP_HOST=smtp.provider.example
 MAIL_SMTP_PORT=465
 MAIL_SMTP_ENCRYPTION=ssl

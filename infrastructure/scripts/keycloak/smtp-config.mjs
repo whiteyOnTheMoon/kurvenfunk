@@ -45,7 +45,7 @@ export function parseEmailEnvironment(content) {
 
 export function buildKeycloakEmailConfig(values, target) {
   if (!ENVIRONMENTS.has(target)) throw new Error('MAIL_ENVIRONMENT_INVALID');
-  const from = mailbox(values.MAIL_FROM || 'no-reply@kurvenfunk.at', 'MAIL_FROM_INVALID');
+  const from = mailbox(values.MAIL_FROM || 'noreply@kurvenfunk.at', 'MAIL_FROM_INVALID');
   const replyTo = mailbox(values.MAIL_REPLY_TO || from, 'MAIL_REPLY_TO_INVALID');
   const fromDisplayName = required(values.MAIL_FROM_NAME || 'KURVENFUNK', 'MAIL_NAME_INVALID');
   if (fromDisplayName.length > 70) throw new Error('MAIL_NAME_TOO_LONG');

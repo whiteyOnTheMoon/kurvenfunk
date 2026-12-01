@@ -14,7 +14,7 @@ const smtp = {
   MAIL_SMTP_ENCRYPTION: 'ssl',
   MAIL_SMTP_USERNAME: 'smtp-user',
   MAIL_SMTP_PASSWORD: 'private-test-only-not-real-secret',
-  MAIL_FROM: 'no-reply@kurvenfunk.at',
+  MAIL_FROM: 'noreply@kurvenfunk.at',
   MAIL_FROM_NAME: 'KURVENFUNK',
   MAIL_REPLY_TO: 'support@kurvenfunk.at',
 };
@@ -22,9 +22,9 @@ const smtp = {
 test('DEV always uses isolated Mailpit with no credentials', () => {
   const config = buildKeycloakEmailConfig({}, 'dev');
   assert.deepEqual(config.smtpServer, {
-    from: 'no-reply@kurvenfunk.at',
+    from: 'noreply@kurvenfunk.at',
     fromDisplayName: 'KURVENFUNK',
-    replyTo: 'no-reply@kurvenfunk.at',
+    replyTo: 'noreply@kurvenfunk.at',
     replyToDisplayName: 'KURVENFUNK',
     host: 'mailpit',
     port: '1025',
@@ -145,10 +145,10 @@ test('Exchange Online uses scoped app OAuth2 and no mailbox password', () => {
 
 test('mail config parsing supports private quoted values and rejects duplicates', () => {
   const parsed = parseEmailEnvironment(
-    '# ignored\nMAIL_SMTP_PASSWORD="secret=kept#exactly"\nMAIL_FROM=no-reply@kurvenfunk.at\nOTHER_PASSWORD=not-relevant\n',
+    '# ignored\nMAIL_SMTP_PASSWORD="secret=kept#exactly"\nMAIL_FROM=noreply@kurvenfunk.at\nOTHER_PASSWORD=not-relevant\n',
   );
   assert.equal(parsed.MAIL_SMTP_PASSWORD, 'secret=kept#exactly');
-  assert.equal(parsed.MAIL_FROM, 'no-reply@kurvenfunk.at');
+  assert.equal(parsed.MAIL_FROM, 'noreply@kurvenfunk.at');
   assert.equal(Object.keys(parsed).length, 2);
   assert.throws(
     () => parseEmailEnvironment('MAIL_FROM=x\nMAIL_FROM=y\n'),
@@ -163,7 +163,7 @@ test('rejects hostname injection, non-KURVENFUNK senders and unencrypted mail', 
     { MAIL_SMTP_HOST: 'smtp.example.net\nX-Evil: injected' },
     { MAIL_SMTP_PORT: '587', MAIL_SMTP_ENCRYPTION: 'ssl' },
     { MAIL_SMTP_PORT: '465', MAIL_SMTP_ENCRYPTION: 'starttls' },
-    { MAIL_FROM: 'no-reply@kurvenfunk.at\nBcc: bad@example.net' },
+    { MAIL_FROM: 'noreply@kurvenfunk.at\nBcc: bad@example.net' },
     { MAIL_REPLY_TO: 'attacker@example.net' },
     { MAIL_FROM_NAME: '\nBad header' },
   ]) {
