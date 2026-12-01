@@ -70,6 +70,10 @@ Branch-Struktur:
 
 ## Dokumentation
 
+Verbindliche Anforderungen: [Masterplan v1.1](docs/product/MASTERPLAN.md)
+(Original als [PDF](docs/product/Kurvenfunk-Master-Project-Plan-v1.1.pdf)).
+Arbeitsregeln für Agenten und Mitwirkende: [AGENTS.md](AGENTS.md).
+
 Die Projektdokumentation befindet sich unter:
 
 ```text
