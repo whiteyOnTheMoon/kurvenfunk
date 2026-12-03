@@ -3,10 +3,13 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import { addCommentYellowCardBadges } from './comment-yellow-card';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CommentSpamProtectionService } from './comment-spam-protection.service';
 
 import {
@@ -87,7 +90,12 @@ export interface PaginatedComment {
 export class CommentsService {
   private readonly database: DatabaseClient = apiDatabase();
 
-  constructor(private readonly spamProtection: CommentSpamProtectionService) {}
+  private readonly logger = new Logger(CommentsService.name);
+
+  constructor(
+    private readonly spamProtection: CommentSpamProtectionService,
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   async listForArticle(articleId: string) {
     const comments = await this.database.comment.findMany({
@@ -811,11 +819,13 @@ export class CommentsService {
       select: {
         id: true,
         articleId: true,
+        authorId: true,
         depth: true,
         status: true,
         deletedAt: true,
         article: {
           select: {
+            slug: true,
             status: true,
             deletedAt: true,
           },
@@ -839,8 +849,9 @@ export class CommentsService {
 
     const reservation = await this.spamProtection.reserve(command.authorId, command.body);
 
+    let reply;
     try {
-      return await this.database.comment.create({
+      reply = await this.database.comment.create({
         data: {
           articleId: command.articleId,
           authorId: command.authorId,
@@ -858,6 +869,36 @@ export class CommentsService {
         // Preserve the original database error.
       }
       throw error;
+    }
+
+    await this.notifyCommentReply(parent.authorId, parent.article.slug, reply.id, command.authorId);
+    return reply;
+  }
+
+  /**
+   * COMMENT_REPLY to the parent author once the reply exists. Best effort:
+   * a notification problem never fails the reply. Self-replies and
+   * switched-off preferences are skipped inside persist().
+   */
+  private async notifyCommentReply(
+    recipientId: string | null,
+    articleSlug: string,
+    replyId: string,
+    authorId: string,
+  ) {
+    if (!this.notifications || !recipientId) return;
+    try {
+      await this.notifications.persist({
+        userId: recipientId,
+        type: 'COMMENT_REPLY',
+        eventKey: 'comment-reply:' + replyId,
+        sourceType: 'COMMENT',
+        sourceId: replyId,
+        actorUserId: authorId,
+        url: '/artikel/' + encodeURIComponent(articleSlug) + '#diskussion',
+      });
+    } catch {
+      this.logger.warn('Comment reply notification could not be stored');
     }
   }
 }

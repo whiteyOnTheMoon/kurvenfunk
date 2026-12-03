@@ -58,6 +58,13 @@ Stand: 13.11.2026. Nur DEV und isolierte CI. **Phase 22 bleibt technisch abgesch
 - **Web:** Abschnitt „Benachrichtigungen“ in den Einstellungen mit Auswahl je Typ, Pflichttypen als feste Liste, Speichern nur bei Änderungen, Fehlermeldung ohne Verlust der Auswahl.
 - **Tests:** Unit (Kanal-Mapping, Sperre, Upserts, Schema, Unterdrückung), isolierte HTTP-E2E `phase23-229-preferences`, Chromium Desktop/Mobil `phase23-preferences.browser.cjs`.
 
+## 23 – Erste Domain-Producer (Community)
+- **COMMENT_REPLY:** Nach einer gespeicherten Antwort auf einen Artikelkommentar erhält der Autor des Elternkommentars eine Benachrichtigung mit Link `/artikel/<slug>#diskussion`. Keine Benachrichtigung bei Selbstantworten, gelöschten Autoren oder abgeschalteter Einstellung.
+- **THREAD_REPLY:** Nach einem gespeicherten Forenbeitrag erhalten alle Abonnenten des Themas außer dem Autor und gesperrten Accounts eine Benachrichtigung (höchstens 500 pro Beitrag). Link zum Vereinsforum-Thema bzw. zur Kategorie. Abos bleiben wie in Phase 22 ausdrücklich; Ersteller werden nicht automatisch abonniert.
+- **Best effort nach Commit:** Ein Fehler beim Anlegen der Benachrichtigung bricht Antwort oder Beitrag nie ab und wird ohne Inhalte geloggt. `persist()` ist je Ereignis und Empfänger idempotent und beachtet 23.229.
+- **Moderationsmeldungen** (Karten, Einschränkung, Sperre, Einspruch) werden bereits seit Phase 20 in den jeweiligen Transaktionen angelegt; ihr E-Mail-Versand folgt mit 23.228.
+- **Tests:** Unit (Kommentar-Producer inkl. Fehlerfall) und E2E `phase23-producers` über den echten Nest-Container (beweist die Verdrahtung), plus unveränderte Phase-19/22-Suites.
+
 ## Nachweis- und Sicherheitsgrenzen
 
 Alle Testkonten/Notification-Einträge existieren ausschließlich in einer ausdrücklich überprüften wegwerfbaren E2E-PostgreSQL-Datenbank; kein DEV-Seeding und keine E-Mails. Vollständig grüne PR-CI einschließlich isolierter E2E und Docker vor Merge; danach exakten Merge-Push-/DEV-CI-Abschluss kontrollieren. Keine Änderungen an STAGING/PROD.

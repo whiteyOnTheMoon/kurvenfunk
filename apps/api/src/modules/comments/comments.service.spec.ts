@@ -26,6 +26,7 @@ jest.mock('@kurvenfunk/database', () => ({
 
 import type { CommentSpamProtectionService } from './comment-spam-protection.service';
 import { CommentsService } from './comments.service';
+import type { NotificationsService } from '../notifications/notifications.service';
 
 describe('CommentsService', () => {
   let service: CommentsService;
@@ -892,11 +893,13 @@ describe('CommentsService', () => {
       select: {
         id: true,
         articleId: true,
+        authorId: true,
         depth: true,
         status: true,
         deletedAt: true,
         article: {
           select: {
+            slug: true,
             status: true,
             deletedAt: true,
           },
@@ -919,6 +922,86 @@ describe('CommentsService', () => {
 
     expect(result.parentId).toBe('22222222-2222-4222-8222-222222222222');
     expect(result.depth).toBe(1);
+  });
+
+  describe('COMMENT_REPLY notification (23)', () => {
+    const parentAuthor = '55555555-5555-4555-8555-555555555555';
+    const replier = '33333333-3333-4333-8333-333333333333';
+    const replyId = '44444444-4444-4444-8444-444444444444';
+
+    function withNotifications(persist: jest.Mock) {
+      return new CommentsService(
+        {
+          reserve: jest.fn().mockResolvedValue({ keys: [], token: 't' }),
+          release: jest.fn(),
+          validateLinks: jest.fn(),
+        } as unknown as CommentSpamProtectionService,
+        { persist } as unknown as NotificationsService,
+      );
+    }
+
+    beforeEach(() => {
+      commentFindUnique.mockResolvedValue({
+        id: '22222222-2222-4222-8222-222222222222',
+        articleId: '11111111-1111-4111-8111-111111111111',
+        authorId: parentAuthor,
+        depth: 0,
+        status: 'VISIBLE',
+        deletedAt: null,
+        article: { slug: 'derby-bericht', status: 'PUBLISHED', deletedAt: null },
+      });
+      commentCreate.mockResolvedValue({
+        id: replyId,
+        parentId: '22222222-2222-4222-8222-222222222222',
+        depth: 1,
+      });
+    });
+
+    const reply = {
+      articleId: '11111111-1111-4111-8111-111111111111',
+      parentId: '22222222-2222-4222-8222-222222222222',
+      authorId: replier,
+      body: 'Antwort',
+      userStatus: 'ACTIVE' as const,
+    };
+
+    it('notifies the parent author once with a safe article link', async () => {
+      const persist = jest.fn().mockResolvedValue({ status: 'CREATED', id: 'n' });
+      await withNotifications(persist).createReply(reply);
+      expect(persist).toHaveBeenCalledWith({
+        userId: parentAuthor,
+        type: 'COMMENT_REPLY',
+        eventKey: 'comment-reply:' + replyId,
+        sourceType: 'COMMENT',
+        sourceId: replyId,
+        actorUserId: replier,
+        url: '/artikel/derby-bericht#diskussion',
+      });
+    });
+
+    it('never fails the reply when storing the notification fails', async () => {
+      const persist = jest.fn().mockRejectedValue(new Error('db down'));
+      await expect(withNotifications(persist).createReply(reply)).resolves.toMatchObject({
+        id: replyId,
+      });
+    });
+
+    it('skips deleted parent authors and replies that were not stored', async () => {
+      const persist = jest.fn();
+      commentFindUnique.mockResolvedValueOnce({
+        id: '22222222-2222-4222-8222-222222222222',
+        articleId: '11111111-1111-4111-8111-111111111111',
+        authorId: null,
+        depth: 0,
+        status: 'VISIBLE',
+        deletedAt: null,
+        article: { slug: 'derby-bericht', status: 'PUBLISHED', deletedAt: null },
+      });
+      await withNotifications(persist).createReply(reply);
+      commentCreate.mockRejectedValueOnce(new Error('insert failed'));
+      await expect(withNotifications(persist).createReply(reply)).rejects.toThrow('insert failed');
+      expect(persist).not.toHaveBeenCalled();
+    });
   });
 
   it('rejects replies from LIMITED users before looking up the parent', async () => {

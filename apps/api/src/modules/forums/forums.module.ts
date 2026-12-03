@@ -7,9 +7,10 @@ import { ForumThreadsController } from './forum-threads.controller';
 import { ForumThreadsService } from './forum-threads.service';
 import { ForumsController } from './forums.controller';
 import { ForumsService } from './forums.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-  imports: [AuthModule, UsersModule],
+  imports: [AuthModule, UsersModule, NotificationsModule],
   controllers: [ForumsController, ForumThreadsController],
   providers: [ForumsService, ForumThreadsService, CommentSpamProtectionService],
 })
