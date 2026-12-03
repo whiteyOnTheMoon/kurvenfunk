@@ -51,3 +51,6 @@ Masterplan, danach diese Datei.
   Header-Spoofing), auch nicht für Tests auf DEV.
 - Destruktive Operationen (Resets, Löschungen, Branch-Bereinigung) nur mit
   ausdrücklicher Freigabe im jeweiligen Issue.
+  Ausgeführt werden sie nur über den manuellen Workflow „DEV operations“
+  ([`docs/operations/dev-operations.md`](docs/operations/dev-operations.md)),
+  nie über Marker in Commit-Messages.
