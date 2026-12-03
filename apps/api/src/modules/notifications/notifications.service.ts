@@ -7,6 +7,7 @@ import {
 } from '@kurvenfunk/types';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { apiDatabase } from '../../infrastructure/database/api-database';
+import { channelOf, deliveryFor } from './notification-preferences.service';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVENT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,119}$/;
@@ -22,7 +23,8 @@ export interface PersistNotificationCommand {
 }
 
 export type PersistNotificationResult =
-  { status: 'CREATED' | 'ALREADY_EXISTS'; id: string } | { status: 'SKIPPED_SELF'; id: null };
+  | { status: 'CREATED' | 'ALREADY_EXISTS'; id: string }
+  | { status: 'SKIPPED_SELF' | 'SKIPPED_PREFERENCE'; id: null };
 
 function invalid(code: string): BadRequestException {
   return new BadRequestException({
@@ -90,6 +92,17 @@ export class NotificationsService {
     }
     if (policy.showActor && command.actorUserId === command.userId) {
       return { status: 'SKIPPED_SELF', id: null };
+    }
+    // 229: the recipient may switch optional types off. Mandatory
+    // moderation/sanction messages are never suppressed.
+    if (!policy.mandatoryInApp) {
+      const preference = await this.database.notificationPreference.findUnique({
+        where: { userId_type: { userId: command.userId, type: command.type } },
+        select: { inAppEnabled: true, emailEnabled: true },
+      });
+      if (!deliveryFor(command.type, channelOf(preference)).inApp) {
+        return { status: 'SKIPPED_PREFERENCE', id: null };
+      }
     }
 
     // The same recipient/event never generates a second notification on retry.
