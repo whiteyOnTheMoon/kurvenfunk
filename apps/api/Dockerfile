@@ -75,4 +75,8 @@ WORKDIR /app/apps/api
 
 EXPOSE 3000
 
+# Run without root privileges (built-in uid 1000 of node:alpine).
+# The app only reads its files; nothing is written to the image at runtime.
+USER node
+
 CMD ["node", "dist/main.js"]

@@ -19,4 +19,9 @@ COPY packages/database ./packages/database
 
 WORKDIR /app/packages/database
 
-CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
+# Run without root privileges. Call the Prisma CLI directly: pnpm is
+# provisioned by corepack in root's cache and would otherwise be
+# re-downloaded at runtime for the unprivileged user.
+USER node
+
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
