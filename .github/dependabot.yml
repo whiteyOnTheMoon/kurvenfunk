@@ -1,0 +1,37 @@
+# Weekly update PRs against develop. Merging a PR to develop deploys DEV, so
+# every Dependabot PR still needs green CI and a human review before merge.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      security-patches:
+        applies-to: security-updates
+        update-types: [patch, minor]
+      minor-and-patch:
+        update-types: [patch, minor]
+    ignore:
+      # Major upgrades (Nest 12, Prisma 8, ...) are planned separately.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+      - /apps/worker
+      - /infrastructure/docker/web
+      - /infrastructure/docker/migrate
+    target-branch: develop
+    schedule:
+      interval: monthly
