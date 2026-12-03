@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import type {
   CreateForumReplyInput,
   CreateForumThreadInput,
@@ -10,6 +10,7 @@ import type {
 } from '@kurvenfunk/validation';
 
 import { CommentSpamProtectionService } from '../comments/comment-spam-protection.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   encodeForumCursor,
   parsePostPageCursor,
@@ -21,6 +22,8 @@ import {
 import { apiDatabase } from '../../infrastructure/database/api-database';
 
 const MAX_REPLY_CONFLICT_RETRIES = 5;
+/** Upper bound per reply; very large audiences need a queue-based fan-out. */
+const MAX_REPLY_NOTIFICATION_RECIPIENTS = 500;
 
 class RetryThreadReplyTransaction extends Error {}
 
@@ -82,7 +85,12 @@ function threadSlug(title: string): string {
 export class ForumThreadsService {
   private readonly database: DatabaseClient = apiDatabase();
 
-  constructor(private readonly spamProtection: CommentSpamProtectionService) {}
+  private readonly logger = new Logger(ForumThreadsService.name);
+
+  constructor(
+    private readonly spamProtection: CommentSpamProtectionService,
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
 
   /** Public, bounded keyset page. Ordering is deterministic even for timestamp ties. */
   async listPublicThreads(forumSlug: string, rawCursor?: unknown) {
@@ -922,7 +930,7 @@ export class ForumThreadsService {
     try {
       for (let attempt = 0; attempt < MAX_REPLY_CONFLICT_RETRIES; attempt++) {
         try {
-          return await this.database.$transaction(async (tx) => {
+          const post = await this.database.$transaction(async (tx) => {
             const thread = await tx.thread.findFirst({
               where: {
                 slug: threadSlugValue,
@@ -1001,6 +1009,8 @@ export class ForumThreadsService {
 
             return post;
           });
+          await this.notifyThreadSubscribers(post.threadId, post.id, authorId);
+          return post;
         } catch (error) {
           if (retryableThreadConflict(error)) continue;
           throw error;
@@ -1077,6 +1087,54 @@ export class ForumThreadsService {
         // Preserve the original database or permission error.
       }
       throw error;
+    }
+  }
+
+  /**
+   * THREAD_REPLY to every subscriber except the author, after the reply has
+   * committed. Best effort: a notification problem never fails or retries
+   * the reply itself; persist() is idempotent per post and recipient and
+   * honours each recipient's preferences.
+   */
+  private async notifyThreadSubscribers(threadId: string, postId: string, authorId: string) {
+    if (!this.notifications) return;
+    try {
+      const thread = await this.database.thread.findUnique({
+        where: { id: threadId },
+        select: {
+          slug: true,
+          forum: {
+            select: { club: { select: { slug: true } }, category: { select: { slug: true } } },
+          },
+        },
+      });
+      if (!thread) return;
+      const url = thread.forum.club
+        ? `/forum/verein/${encodeURIComponent(thread.forum.club.slug)}/thema/${encodeURIComponent(thread.slug)}`
+        : `/forum/kategorie/${encodeURIComponent(thread.forum.category.slug)}`;
+      const subscribers = await this.database.threadSubscription.findMany({
+        where: { threadId, userId: { not: authorId }, user: { status: { not: 'BANNED' } } },
+        select: { userId: true },
+        orderBy: { createdAt: 'asc' },
+        take: MAX_REPLY_NOTIFICATION_RECIPIENTS,
+      });
+      for (const { userId } of subscribers) {
+        try {
+          await this.notifications.persist({
+            userId,
+            type: 'THREAD_REPLY',
+            eventKey: 'thread-reply:' + postId,
+            sourceType: 'POST',
+            sourceId: postId,
+            actorUserId: authorId,
+            url,
+          });
+        } catch {
+          this.logger.warn('Thread reply notification could not be stored');
+        }
+      }
+    } catch {
+      this.logger.warn('Thread reply notifications skipped');
     }
   }
 }
