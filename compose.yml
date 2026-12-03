@@ -174,6 +174,27 @@ services:
       NEWS_OTS_PAGE_SIZE: ${NEWS_OTS_PAGE_SIZE:-20}
       NEWS_OTS_MAX_PAGES: ${NEWS_OTS_MAX_PAGES:-5}
       NEWS_OTS_LOOKBACK_MINUTES: ${NEWS_OTS_LOOKBACK_MINUTES:-15}
+
+      # 23.228 notification e-mail: same MAIL_* values as Keycloak. Empty
+      # MAIL_TRANSPORT disables e-mail; in-app notifications are unaffected.
+      WEB_URL: ${WEB_URL}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-}
+      MAIL_FROM: ${MAIL_FROM:-noreply@kurvenfunk.at}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-KURVENFUNK}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      MAIL_SMTP_HOST: ${MAIL_SMTP_HOST:-}
+      MAIL_SMTP_PORT: ${MAIL_SMTP_PORT:-}
+      MAIL_SMTP_ENCRYPTION: ${MAIL_SMTP_ENCRYPTION:-}
+      MAIL_SMTP_USERNAME: ${MAIL_SMTP_USERNAME:-}
+      MAIL_SMTP_PASSWORD: ${MAIL_SMTP_PASSWORD:-}
+      MAIL_M365_TENANT_ID: ${MAIL_M365_TENANT_ID:-}
+      MAIL_M365_CLIENT_ID: ${MAIL_M365_CLIENT_ID:-}
+      MAIL_M365_CLIENT_SECRET: ${MAIL_M365_CLIENT_SECRET:-}
+      # Read-only Keycloak lookup of verified addresses (view-users only).
+      KEYCLOAK_ADMIN_INTERNAL_URL: ${KEYCLOAK_ADMIN_INTERNAL_URL:-http://keycloak:8080}
+      KEYCLOAK_MAILER_REALM: ${KEYCLOAK_MAILER_REALM:-kurvenfunk}
+      KEYCLOAK_MAILER_CLIENT_ID: ${KEYCLOAK_MAILER_CLIENT_ID:-}
+      KEYCLOAK_MAILER_CLIENT_SECRET: ${KEYCLOAK_MAILER_CLIENT_SECRET:-}
     depends_on:
       postgres:
         condition: service_healthy

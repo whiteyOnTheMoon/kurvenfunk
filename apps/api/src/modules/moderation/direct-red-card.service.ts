@@ -164,6 +164,8 @@ export class DirectRedCardService {
           },
           select: { id: true },
         });
+        // 23.228: durable handoff so the notice is also e-mailed (mandatory types).
+        await tx.notificationOutbox.create({ data: { notificationId: notice.id } });
 
         return {
           id: card.id,

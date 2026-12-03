@@ -110,7 +110,7 @@ export class AppealsService {
             },
           });
 
-          await tx.notification.create({
+          const submittedNotice = await tx.notification.create({
             data: {
               userId: command.userId,
               type: 'APPEAL',
@@ -120,7 +120,10 @@ export class AppealsService {
               sourceId: appeal.id,
               dedupeKey: `appeal-submitted:${appeal.id}`,
             },
+            select: { id: true },
           });
+          // 23.228: durable handoff so the notice is also e-mailed (mandatory types).
+          await tx.notificationOutbox.create({ data: { notificationId: submittedNotice.id } });
 
           return appeal;
         },
@@ -560,7 +563,7 @@ export class AppealsService {
           },
         });
 
-        await tx.notification.create({
+        const decisionNotice = await tx.notification.create({
           data: {
             userId: appeal.userId,
             type: 'APPEAL',
@@ -574,7 +577,10 @@ export class AppealsService {
             dedupeKey: `appeal-decision:${appeal.id}`,
             metadata: { decision: finalDecision },
           },
+          select: { id: true },
         });
+        // 23.228: durable handoff so the notice is also e-mailed (mandatory types).
+        await tx.notificationOutbox.create({ data: { notificationId: decisionNotice.id } });
 
         if (command.isSecondApproval) {
           await tx.auditLog.create({

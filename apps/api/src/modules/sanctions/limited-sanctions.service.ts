@@ -138,7 +138,7 @@ export class LimitedSanctionsService {
           },
         });
 
-        await tx.notification.create({
+        const limitedNotice = await tx.notification.create({
           data: {
             userId: command.userId,
             type: 'LIMITED',
@@ -150,7 +150,10 @@ export class LimitedSanctionsService {
             dedupeKey: `limited-sanction:${sanction.id}`,
             metadata: { reasonCode: command.reasonCode, expiresAt: expiresAt.toISOString() },
           },
+          select: { id: true },
         });
+        // 23.228: durable handoff so the notice is also e-mailed (mandatory types).
+        await tx.notificationOutbox.create({ data: { notificationId: limitedNotice.id } });
 
         // No internal notes or private actor details in the response.
         return {

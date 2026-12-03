@@ -116,6 +116,14 @@ docker compose \
   run --rm -T migrate
 
 echo
+echo "=== Ensure read-only notification-mailer Keycloak client (Phase 23.228) ==="
+# Idempotent; stores KEYCLOAK_MAILER_* in the private .env.dev before "up".
+# Never blocks the deployment: without it, e-mail stays disabled (in-app works).
+if ! bash infrastructure/scripts/keycloak/configure-notification-mailer.sh dev; then
+  echo "WARNING: notification-mailer client not configured; notification e-mail stays disabled."
+fi
+
+echo
 echo "=== Update DEV environment ==="
 if ! docker compose \
   -p "$COMPOSE_PROJECT" \

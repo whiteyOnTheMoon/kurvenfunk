@@ -142,3 +142,20 @@ Die spätere NestJS-Benachrichtigungsfunktion sollte dieselbe verifizierte
 Absenderdomain und denselben Provider verwenden, aber einen **separaten**
 API-Key mit eigenem Versandlimit erhalten. Kein SMTP-Secret an den Browser
 oder an die API weiterreichen, nur weil Keycloak bereits senden kann.
+
+## Benachrichtigungs-E-Mails der Anwendung (Phase 23.228)
+
+Der Worker versendet Benachrichtigungs-E-Mails mit **denselben** `MAIL_*`-Werten
+wie Keycloak (DEV immer Mailpit). Zusätzlich braucht er einen Lese-Client für
+verifizierte Adressen in Keycloak:
+
+```bash
+bash infrastructure/scripts/keycloak/configure-notification-mailer.sh dev|staging|prod
+```
+
+Das Skript legt `kurvenfunk-notification-mailer` mit ausschließlich
+`realm-management/view-users` an und schreibt `KEYCLOAK_MAILER_*` in die private
+`.env.<ziel>` (0600), ohne das Secret auszugeben. Der DEV-Deploy ruft es
+automatisch auf; für STAGING/PROD einmalig vor dem Deploy ausführen. Ohne den
+Client bleibt nur der E-Mail-Versand aus, In-App-Benachrichtigungen laufen weiter.
+

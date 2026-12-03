@@ -43,6 +43,7 @@ function createTx() {
     user: { update: jest.fn().mockResolvedValue({ id: USER_ID }) },
     auditLog: { create: jest.fn().mockResolvedValue({ id: 'audit-event' }) },
     notification: { create: jest.fn().mockResolvedValue({ id: 'notification-event' }) },
+    notificationOutbox: { create: jest.fn().mockResolvedValue({}) },
   };
 }
 

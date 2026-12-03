@@ -1276,6 +1276,12 @@ model NotificationOutbox {
   nextAttemptAt   DateTime @default(now())
   lastErrorCode   String?
   processedAt     DateTime?
+  // 23.228 e-mail: at most one mail per notification with bounded retries.
+  // emailStatus is final once set (SENT, NOT_REQUESTED, NO_VERIFIED_EMAIL,
+  // TRANSPORT_DISABLED, FAILED); null means not decided yet.
+  emailAttemptCount Int       @default(0)
+  emailSentAt       DateTime?
+  emailStatus       String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
