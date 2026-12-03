@@ -12,6 +12,7 @@ const code = readFileSync(
   'utf8',
 );
 const ci = readFileSync(new URL('.github/workflows/ci.yml', root), 'utf8');
+const ops = readFileSync(new URL('.github/workflows/dev-operations.yml', root), 'utf8');
 
 describe('Phase21 DEV seed cleanup safety', () => {
   it('requires develop+expected SHA, DEV-only compose, private full archive, and verified restore read', () => {
@@ -52,9 +53,17 @@ describe('Phase21 DEV seed cleanup safety', () => {
     assert.match(code, /data: \{ status: 'ARCHIVED', archivedAt: new Date\(\)/);
   });
 
-  it('has a separate explicit marker, successful DEV deploy and no automatic production cleanup', () => {
-    assert.match(ci, /\[phase21-dev-seed-cleanup\]/);
-    assert.match(ci, /needs\.deploy-dev\.result == 'success'/);
-    assert.match(ci, /dev-phase21-seed-cleanup\.sh/);
+  it('runs only as a confirmed manual develop operation, never from CI or a commit message', () => {
+    // Formerly gated by a [phase21-dev-seed-cleanup] commit marker in ci.yml.
+    // ci.yml may still syntax-check the script (bash -n) but never runs it on DEV.
+    assert.doesNotMatch(ci, /EXPECTED_COMMIT=[^\n]*dev-phase21-seed-cleanup\.sh/);
+    assert.doesNotMatch(ci, /contains\(github\.event\.head_commit\.message/);
+    const job = ops.slice(ops.indexOf('\n  phase21-dev-seed-cleanup:\n'));
+    assert.match(
+      job,
+      /if: github\.ref == 'refs\/heads\/develop' && inputs\.operation == 'phase21-dev-seed-cleanup' && inputs\.confirm == 'phase21-dev-seed-cleanup'/,
+    );
+    assert.match(job, /environment: dev-operations/);
+    assert.match(job, /dev-phase21-seed-cleanup\.sh/);
   });
 });
