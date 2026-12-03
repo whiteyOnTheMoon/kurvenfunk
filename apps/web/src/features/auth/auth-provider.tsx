@@ -1,5 +1,7 @@
 'use client';
 
+// Must run before any client-side Zod schema is used (see file).
+import '../../lib/zod-csp';
 import Keycloak from 'keycloak-js';
 import {
   createContext,
