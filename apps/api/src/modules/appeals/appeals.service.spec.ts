@@ -19,6 +19,7 @@ describe('Task 189 appeal security and atomic submission', () => {
     appeal: { create: jest.Mock; findMany: jest.Mock };
     auditLog: { create: jest.Mock };
     notification: { create: jest.Mock };
+    notificationOutbox: { create: jest.Mock };
   };
   let service: AppealsService;
 
@@ -47,6 +48,7 @@ describe('Task 189 appeal security and atomic submission', () => {
       },
       auditLog: { create: jest.fn().mockResolvedValue({ id: CARD }) },
       notification: { create: jest.fn().mockResolvedValue({ id: CARD }) },
+      notificationOutbox: { create: jest.fn().mockResolvedValue({}) },
     };
     database.$transaction.mockImplementation(
       async (callback: (db: typeof database) => Promise<unknown>) => callback(database),

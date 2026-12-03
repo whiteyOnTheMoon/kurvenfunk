@@ -11,6 +11,7 @@ import { SportsImportSchedulerService } from './jobs/sports-import-scheduler.ser
 import { ScheduledPublishingJobService } from './jobs/scheduled-publishing-job.service';
 import { TestJobService } from './jobs/test-job.service';
 import { NewsImportProcessor } from './processors/news-import.processor';
+import { notificationEmailDeliveryProvider } from './notifications/notification-email.provider';
 import { NotificationsProcessor } from './processors/notifications.processor';
 import { SportsImportProcessor } from './processors/sports-import.processor';
 import { ScheduledPublishingProcessor } from './processors/scheduled-publishing.processor';
@@ -106,6 +107,7 @@ import { ScheduledPublishingService } from './services/scheduled-publishing.serv
     SanctionExpirationService,
     NewsImportProcessor,
     NotificationsProcessor,
+    notificationEmailDeliveryProvider,
     ScheduledPublishingProcessor,
     ScheduledPublishingJobService,
     TestProcessor,

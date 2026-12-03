@@ -87,6 +87,7 @@ function createTransactionClient() {
         .mockResolvedValue({ id: 'red-notification-id' })
         .mockResolvedValueOnce({ id: 'notification-id' }),
     },
+    notificationOutbox: { create: jest.fn().mockResolvedValue({}) },
   };
 }
 
@@ -196,6 +197,13 @@ describe('ModerationService – Yellow Cards', () => {
     });
   });
 
+  it('hands the yellow-card notice to the e-mail outbox in the same transaction', async () => {
+    await service.createYellowCard(command());
+    expect(tx.notificationOutbox.create).toHaveBeenCalledWith({
+      data: { notificationId: 'notification-id' },
+    });
+  });
+
   it('creates a notification without private notes', async () => {
     await service.createYellowCard(
       command({
@@ -217,6 +225,7 @@ describe('ModerationService – Yellow Cards', () => {
           reasonCode: 'SPAM',
         },
       },
+      select: { id: true },
     });
   });
 
@@ -239,6 +248,7 @@ describe('ModerationService – Yellow Cards', () => {
           reasonCode: 'SPAM',
         },
       },
+      select: { id: true },
     });
   });
 
@@ -261,6 +271,7 @@ describe('ModerationService – Yellow Cards', () => {
           reasonCode: 'SPAM',
         },
       },
+      select: { id: true },
     });
   });
 

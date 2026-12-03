@@ -316,7 +316,7 @@ export class ModerationService implements OnModuleDestroy, OnModuleInit {
               ? ' Die Schwelle für eine rote Karte ist erreicht.'
               : '';
 
-        await tx.notification.create({
+        const yellowNotice = await tx.notification.create({
           data: {
             userId: command.userId,
             type: 'YELLOW_CARD',
@@ -335,7 +335,10 @@ export class ModerationService implements OnModuleDestroy, OnModuleInit {
               reasonCode: command.reasonCode,
             },
           },
+          select: { id: true },
         });
+        // 23.228: durable handoff so the notice is also e-mailed (mandatory types).
+        await tx.notificationOutbox.create({ data: { notificationId: yellowNotice.id } });
 
         let redCardId: string | null = null;
         let redNotificationId: string | null = null;
@@ -426,6 +429,8 @@ export class ModerationService implements OnModuleDestroy, OnModuleInit {
             },
             select: { id: true },
           });
+          // 23.228: durable handoff so the notice is also e-mailed (mandatory types).
+          await tx.notificationOutbox.create({ data: { notificationId: redNotification.id } });
           redNotificationId = redNotification.id;
         }
 

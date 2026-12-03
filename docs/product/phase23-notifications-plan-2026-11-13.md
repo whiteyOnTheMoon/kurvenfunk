@@ -10,7 +10,7 @@ Stand: 13.11.2026. Nur DEV und isolierte CI. **Phase 22 bleibt technisch abgesch
 | 225 | Notification Queue | PR #188 gemergt; PR-CI #43523858245 PASS, DEV-CI #43524486565 PASS; Redis-Ausfallpfad durch Unit-Test simuliert, keine DEV-Störung |
 | 226 | In-App Notifications | Implementierung in PR; PR-CI, DEV-CI und manuelle Browserabnahme ausstehend |
 | 227 | Read/Unread | Umgesetzt (Dez. 2026): atomare, empfängergebundene Lesemarkierung einzeln/alle, UI + Glocke; isolierte E2E und Chromium-Test |
-| 228 | E-Mail Notifications | Offen: async Versand, Templates, Opt-outs, Retries und Anbieterabnahme |
+| 228 | E-Mail Notifications | Umgesetzt (Dez. 2026): Worker-Versand über Outbox, Keycloak-Adresslookup (view-users), Pflicht-/Wahltypen, begrenzte Retries; DEV Mailpit |
 | 229 | Notification Preferences | Umgesetzt (Dez. 2026): pro Typ In-App / In-App + E-Mail / Aus; Moderations-/Sanktionstypen verpflichtend; isolierte E2E und Chromium-Test |
 
 ## 23.224 – Typen- und Persistenzvertrag
@@ -64,6 +64,16 @@ Stand: 13.11.2026. Nur DEV und isolierte CI. **Phase 22 bleibt technisch abgesch
 - **Best effort nach Commit:** Ein Fehler beim Anlegen der Benachrichtigung bricht Antwort oder Beitrag nie ab und wird ohne Inhalte geloggt. `persist()` ist je Ereignis und Empfänger idempotent und beachtet 23.229.
 - **Moderationsmeldungen** (Karten, Einschränkung, Sperre, Einspruch) werden bereits seit Phase 20 in den jeweiligen Transaktionen angelegt; ihr E-Mail-Versand folgt mit 23.228.
 - **Tests:** Unit (Kommentar-Producer inkl. Fehlerfall) und E2E `phase23-producers` über den echten Nest-Container (beweist die Verdrahtung), plus unveränderte Phase-19/22-Suites.
+
+## 23.228 – E-Mail-Benachrichtigungen
+- **Asynchron über den Worker:** Der bestehende Outbox-Consumer entscheidet pro Benachrichtigung über eine E-Mail, bevor er die Outbox bestätigt. Die Domain-Aktion wartet nie auf einen Mailanbieter.
+- **Wer bekommt Mails:** Pflichttypen (gelbe/blaue/rote Karte, Einschränkung, Sperre) immer, auch an gesperrte Accounts, die sich nicht mehr anmelden können. Optionale Typen nur bei „In der App + E-Mail“ (23.229). Abgelaufene Benachrichtigungen nie.
+- **Moderationsmeldungen:** Die seit Phase 20 in den Moderations-/Sanktions-/Einspruchstransaktionen angelegten Benachrichtigungen schreiben jetzt in derselben Transaktion einen Outbox-Eintrag.
+- **Empfängeradresse ohne eigene Speicherung:** Kurvenfunk speichert keine E-Mail-Adressen. Der Worker liest die **verifizierte** Adresse beim Versand über einen eigenen Keycloak-Client `kurvenfunk-notification-mailer` mit ausschließlich `realm-management/view-users` (Schreibzugriffe → 403, lokal gegen echtes Keycloak geprüft). Einrichtung idempotent per `infrastructure/scripts/keycloak/configure-notification-mailer.sh <dev|staging|prod>`; der DEV-Deploy führt es automatisch und nicht blockierend aus.
+- **Transport:** dieselben `MAIL_*`-Werte wie Keycloak. DEV immer Mailpit (`compose.dev.yml`), STAGING/PROD `smtp` oder `microsoft365` (XOAUTH2, Absender fest `noreply@kurvenfunk.at`). Leeres `MAIL_TRANSPORT` deaktiviert nur E-Mail.
+- **Höchstens eine Mail, begrenzte Wiederholungen:** neue Outbox-Felder `emailAttemptCount`, `emailSentAt`, `emailStatus` (Migration `20261203190000_phase23_228_notification_email`, additiv). Versuche per Compare-and-Swap, maximal 5, danach `FAILED`. Endstatus `SENT`, `NOT_REQUESTED`, `NO_VERIFIED_EMAIL`, `TRANSPORT_DISABLED`, `FAILED` sind endgültig. Ein Absturz zwischen SMTP-Annahme und Statusupdate kann höchstens eine Doppelmail erzeugen.
+- **Inhalt:** nur die statische Typvorlage aus `@kurvenfunk/types`, ein Link auf dieselbe Website und ein Einstellungslink; keine Nutzerinhalte, Moderatornotizen, Akteure oder Tokens. HTML wird escaped, fremde Links werden verworfen.
+- **Tests:** Unit (Konfiguration, Vorlage, Entscheidungsmatrix, Keycloak-Lookup), echter SMTP-Versand über nodemailer gegen einen lokalen SMTP-Responder; Phase-20/23-E2E unverändert grün. Manuell lokal: Skript gegen echtes Keycloak 26.6.3 (zweimal, idempotent), echter Lookup + Zustellung in Mailpit.
 
 ## Nachweis- und Sicherheitsgrenzen
 

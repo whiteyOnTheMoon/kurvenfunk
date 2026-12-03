@@ -45,6 +45,7 @@ function txClient() {
     notification: {
       create: jest.fn().mockResolvedValue({ id: 'notification-1' }),
     },
+    notificationOutbox: { create: jest.fn().mockResolvedValue({}) },
     comment: { findUnique: jest.fn().mockResolvedValue({ authorId: TARGET_ID }) },
     post: { findUnique: jest.fn().mockResolvedValue({ authorId: TARGET_ID }) },
     thread: { findUnique: jest.fn().mockResolvedValue({ authorId: TARGET_ID }) },
