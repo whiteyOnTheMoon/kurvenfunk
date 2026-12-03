@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { useAuth } from '../auth/auth-provider';
-import { fetchUnreadCount } from './notification-inbox-feed';
+import { fetchUnreadCount, NOTIFICATIONS_CHANGED_EVENT } from './notification-inbox-feed';
 import styles from '../../components/layout/app-shell.module.css';
 
 /** No storage, cross-account cache or anonymous counter request. */
 export function NotificationBell({ apiUrl }: { apiUrl: string }) {
   const { initialized, authenticated, sessionRecovering, token } = useAuth();
   const [result, setResult] = useState<{ token: string; count: number } | null>(null);
+  const [revision, setRevision] = useState(0);
   const enabled = initialized && authenticated && !sessionRecovering && !!token;
 
   useEffect(() => {
@@ -25,7 +26,14 @@ export function NotificationBell({ apiUrl }: { apiUrl: string }) {
         });
     }
     return () => abort.abort();
-  }, [apiUrl, enabled, token]);
+  }, [apiUrl, enabled, token, revision]);
+
+  // Refresh after read/unread changes on the inbox page.
+  useEffect(() => {
+    const refresh = () => setRevision((value) => value + 1);
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, refresh);
+  }, []);
 
   if (!enabled || !token) return null;
   const count = result?.token === token ? result.count : null;

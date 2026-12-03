@@ -3,6 +3,10 @@ import { describe, it } from 'node:test';
 
 import {
   appendInboxPage,
+  applyReadState,
+  markAllNotificationsRead,
+  parseReadState,
+  setNotificationRead,
   fetchInboxPage,
   fetchUnreadCount,
   parseInboxPage,
@@ -147,5 +151,72 @@ describe('23.226 private in-app inbox contract', () => {
     );
     assert.equal(parseInboxPage(page).items[0].readAt, null);
     assert.equal(parseUnreadCount({ data: { count: 0 } }), 0);
+  });
+});
+
+describe('23.227 read/unread contract', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+
+  it('uses PUT to mark read and DELETE to mark unread, authenticated and uncached', async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+      calls.push({ url, options });
+      return {
+        ok: true,
+        json: async () => ({
+          data: { id, readAt: options.method === 'PUT' ? '2026-12-03T10:00:00.000Z' : null },
+        }),
+      };
+    });
+    assert.deepEqual(await setNotificationRead('https://api.test/', 'tok', id, true), {
+      id,
+      readAt: '2026-12-03T10:00:00.000Z',
+    });
+    await setNotificationRead('https://api.test', 'tok', id, false, { keepalive: true });
+    assert.equal(calls[0].url, 'https://api.test/api/v1/notifications/' + id + '/read');
+    assert.equal(calls[0].options.method, 'PUT');
+    assert.equal(calls[1].options.method, 'DELETE');
+    assert.equal(calls[1].options.keepalive, true);
+    for (const call of calls) {
+      assert.equal(call.options.headers.Authorization, 'Bearer tok');
+      assert.equal(call.options.cache, 'no-store');
+    }
+  });
+
+  it('refuses malformed IDs and missing tokens without any request', async (t) => {
+    const fetchMock = t.mock.method(globalThis, 'fetch', async () => ({ ok: true }));
+    await assert.rejects(setNotificationRead('https://api.test', 'tok', '../admin', true));
+    await assert.rejects(setNotificationRead('https://api.test', '', id, true));
+    assert.equal(fetchMock.mock.callCount(), 0);
+  });
+
+  it('sends the list cutoff for "mark all" and validates the response', async (t) => {
+    let sent;
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+      sent = { url, options };
+      return { ok: true, json: async () => ({ data: { updated: 2 } }) };
+    });
+    const before = new Date('2026-12-03T10:00:00.000Z');
+    assert.equal(await markAllNotificationsRead('https://api.test', 'tok', before), 2);
+    assert.equal(sent.url, 'https://api.test/api/v1/notifications/read-all');
+    assert.equal(sent.options.method, 'POST');
+    assert.deepEqual(JSON.parse(sent.options.body), { before: before.toISOString() });
+  });
+
+  it('rejects unexpected read-state payloads', () => {
+    assert.throws(() => parseReadState({ data: { id: 'x', readAt: null } }));
+    assert.throws(() => parseReadState({ data: { id, readAt: 'not-a-date' } }));
+    assert.deepEqual(parseReadState({ data: { id, readAt: null } }), { id, readAt: null });
+  });
+
+  it('adjusts the unread count only on a real transition', () => {
+    const items = [{ ...recipientMessage, id, readAt: null }];
+    const read = applyReadState(items, 3, { id, readAt: '2026-12-03T10:00:00.000Z' });
+    assert.equal(read.unreadCount, 2);
+    assert.equal(read.items[0].readAt, '2026-12-03T10:00:00.000Z');
+    const again = applyReadState(read.items, 2, { id, readAt: '2026-12-03T10:00:00.000Z' });
+    assert.equal(again.unreadCount, 2);
+    const unread = applyReadState(read.items, 0, { id, readAt: null });
+    assert.equal(unread.unreadCount, 1);
   });
 });

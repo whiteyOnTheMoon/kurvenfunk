@@ -1,5 +1,5 @@
 import { type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import {
   encodeNotificationCursor,
@@ -80,5 +80,49 @@ export class NotificationInboxService {
       },
     });
     return { count };
+  }
+
+  /**
+   * Recipient-bound, idempotent read state. A conditional UPDATE scoped to
+   * the authenticated owner is atomic; repeated or concurrent calls never
+   * move an existing readAt and never touch another account. Expired or
+   * foreign notifications are indistinguishable from unknown IDs (404).
+   */
+  async setReadState(userId: string, id: string, read: boolean, now: Date = new Date()) {
+    const visible = { id, userId, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+    await this.database.notification.updateMany({
+      where: { ...visible, readAt: read ? null : { not: null } },
+      data: { readAt: read ? now : null },
+    });
+    const row = await this.database.notification.findFirst({
+      where: visible,
+      select: { id: true, readAt: true },
+    });
+    if (!row) {
+      throw new NotFoundException({
+        code: 'NOTIFICATION_NOT_FOUND',
+        message: 'Benachrichtigung nicht gefunden.',
+      });
+    }
+    return row;
+  }
+
+  /**
+   * Marks the owner's unread, unexpired notifications as read. Only rows
+   * created at or before `before` (the moment the list was shown) are
+   * affected, so a notification arriving meanwhile stays unread.
+   */
+  async markAllRead(userId: string, before: Date | undefined, now: Date = new Date()) {
+    const cutoff = before && before.getTime() < now.getTime() ? before : now;
+    const result = await this.database.notification.updateMany({
+      where: {
+        userId,
+        readAt: null,
+        createdAt: { lte: cutoff },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      },
+      data: { readAt: now },
+    });
+    return { updated: result.count };
   }
 }

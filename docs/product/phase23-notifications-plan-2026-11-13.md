@@ -9,7 +9,7 @@ Stand: 13.11.2026. Nur DEV und isolierte CI. **Phase 22 bleibt technisch abgesch
 | 224 | Notification Types | PR #187 gemergt, DEV-CI #43519283165 PASS; keine manuellen Producer aktiv |
 | 225 | Notification Queue | PR #188 gemergt; PR-CI #43523858245 PASS, DEV-CI #43524486565 PASS; Redis-Ausfallpfad durch Unit-Test simuliert, keine DEV-Störung |
 | 226 | In-App Notifications | Implementierung in PR; PR-CI, DEV-CI und manuelle Browserabnahme ausstehend |
-| 227 | Read/Unread | Offen: atomare und empfängergebundene Lesemarkierung |
+| 227 | Read/Unread | Umgesetzt (Dez. 2026): atomare, empfängergebundene Lesemarkierung einzeln/alle, UI + Glocke; isolierte E2E und Chromium-Test |
 | 228 | E-Mail Notifications | Offen: async Versand, Templates, Opt-outs, Retries und Anbieterabnahme |
 | 229 | Notification Preferences | Offen: sichere Kanalpräferenzen mit verpflichtenden Moderationsnachrichten |
 
@@ -42,6 +42,14 @@ Stand: 13.11.2026. Nur DEV und isolierte CI. **Phase 22 bleibt technisch abgesch
 - **Keine impliziten Writes:** Das Öffnen/Anklicken von Benachrichtigungen setzt `readAt` nicht; Lesebestätigung folgt in 23.227. Domain-Producer sind weiterhin nicht angeschlossen; bis dahin sind echte Accounts ohne bestehende Nachrichten leer. Es wird weder DEV gesät noch eine E-Mail verschickt.
 - **Automatisierte Abnahme:** Parser-/Sicherheits-Web-Tests, API-Cursor-Unit-Tests und echte isolierte PostgreSQL/Redis + signierte JWT HTTP-E2E für 401/403, Zweitaccount-Isolation, Limit/Seek-Paging, abgelaufene Zeilen, korrekte Lesezahlen und Nichtoffenlegung von Moderationsdaten. DEV-Gate prüft ausschließlich öffentliche Browser-Shell und negativ unautorisierte HTTP-Anfragen.
 - **Offene reale Fachabnahme:** Interaktiver Desktop-/Mobile-Browsertest mit freigegebenen echten DEV-Accounts, nicht im PR fingiert. Keine STAGING-/PROD-Änderung.
+## 23.227 – Gelesen/Ungelesen
+- **API:** `PUT /api/v1/notifications/:id/read` (gelesen), `DELETE /api/v1/notifications/:id/read` (wieder ungelesen), `POST /api/v1/notifications/read-all` mit optionalem `before` (ISO-Zeitpunkt der angezeigten Liste). Alle hinter `AuthGuard`, `Cache-Control: private, no-store`, UUIDv4-Validierung, strikter Body.
+- **Empfängerbindung und Atomarität:** Jede Änderung ist ein bedingtes `UPDATE` mit `userId` aus dem verifizierten JWT. Fremde, abgelaufene oder unbekannte IDs ergeben einheitlich 404, ohne Existenz zu verraten. Ein gesetztes `readAt` wird bei Wiederholung oder parallelen Aufrufen nicht verschoben.
+- **„Alle als gelesen“:** markiert nur Einträge bis `before` (nie in der Zukunft). Benachrichtigungen, die während des Klicks eintreffen, bleiben ungelesen.
+- **Status:** `BANNED` wird abgewiesen; `LIMITED` darf eigene (Moderations-)Mitteilungen bestätigen.
+- **Web:** Umschalter pro Eintrag, „Alle als gelesen markieren“, „Zum Inhalt“ markiert per `keepalive` als gelesen, Glocke aktualisiert sich über ein Fenster-Event, Fehlermeldung ohne Zustandsänderung.
+- **Tests:** Service-Unit-Tests, Feed-Unit-Tests, isolierte PostgreSQL/Redis/JWT-HTTP-E2E (`phase23-227-read-state`) und echter Chromium-Test Desktop/Mobil (`phase23-notifications.browser.cjs`, eigener Workflow).
+
 ## Nachweis- und Sicherheitsgrenzen
 
 Alle Testkonten/Notification-Einträge existieren ausschließlich in einer ausdrücklich überprüften wegwerfbaren E2E-PostgreSQL-Datenbank; kein DEV-Seeding und keine E-Mails. Vollständig grüne PR-CI einschließlich isolierter E2E und Docker vor Merge; danach exakten Merge-Push-/DEV-CI-Abschluss kontrollieren. Keine Änderungen an STAGING/PROD.
