@@ -43,7 +43,10 @@ services:
       - /srv/kurvenfunk/staging/meilisearch:/meili_data
 
   minio:
-    image: minio/minio:latest
+    # Maintained MinIO fork: upstream minio/minio images were withdrawn from
+    # Docker Hub (not pullable anymore). Same as the E2E runner; drop-in for
+    # the existing /data volume, runs as root like upstream did.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
