@@ -11,6 +11,7 @@ import { NotificationsService } from './notifications.service';
 const database = {
   notification: { create: jest.fn(), findUnique: jest.fn() },
   notificationOutbox: { create: jest.fn() },
+  notificationPreference: { findUnique: jest.fn() },
   $transaction: jest.fn(),
   $disconnect: jest.fn(),
 };
@@ -81,6 +82,7 @@ describe('Phase 23.224 internal NotificationsService', () => {
     jest.resetAllMocks();
     database.notification.create.mockResolvedValue({ id: notificationId });
     database.notificationOutbox.create.mockResolvedValue({ notificationId });
+    database.notificationPreference.findUnique.mockResolvedValue(null);
     database.$transaction.mockImplementation((fn: (db: typeof database) => unknown) =>
       Promise.resolve(fn(database)),
     );

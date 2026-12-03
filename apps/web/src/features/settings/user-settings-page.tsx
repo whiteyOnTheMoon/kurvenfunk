@@ -8,6 +8,7 @@ import { useAuth } from '../auth/auth-provider';
 import { SettingsLoadingState } from '../loading/loading-states';
 import { FanPreferenceSettings } from '../profile/fan-preference-settings';
 import styles from './user-settings-page.module.css';
+import { NotificationPreferences } from '../notifications/notification-preferences';
 
 interface UserSettingsPageProps {
   apiUrl: string;
@@ -359,18 +360,11 @@ export function UserSettingsPage({ apiUrl }: UserSettingsPageProps) {
                   <div>
                     <span className={styles.eyebrow}>Mitteilungen</span>
                     <h2>Benachrichtigungen</h2>
-                    <p>
-                      Hier kannst du später festlegen, welche Community- und Systemereignisse dich
-                      erreichen.
-                    </p>
+                    <p>Lege fest, wie dich Community- und Systemereignisse erreichen.</p>
                   </div>
-                  <Badge>Geplant</Badge>
                 </div>
 
-                <Alert variant="info">
-                  Die Datenstruktur für Benachrichtigungseinstellungen ist vorbereitet. Die
-                  vollständige Benutzersteuerung folgt mit dem Notification-System.
-                </Alert>
+                <NotificationPreferences apiUrl={apiUrl} />
               </section>
             ) : null}
 

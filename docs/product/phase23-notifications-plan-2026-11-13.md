@@ -11,7 +11,7 @@ Stand: 13.11.2026. Nur DEV und isolierte CI. **Phase 22 bleibt technisch abgesch
 | 226 | In-App Notifications | Implementierung in PR; PR-CI, DEV-CI und manuelle Browserabnahme ausstehend |
 | 227 | Read/Unread | Umgesetzt (Dez. 2026): atomare, empfängergebundene Lesemarkierung einzeln/alle, UI + Glocke; isolierte E2E und Chromium-Test |
 | 228 | E-Mail Notifications | Offen: async Versand, Templates, Opt-outs, Retries und Anbieterabnahme |
-| 229 | Notification Preferences | Offen: sichere Kanalpräferenzen mit verpflichtenden Moderationsnachrichten |
+| 229 | Notification Preferences | Umgesetzt (Dez. 2026): pro Typ In-App / In-App + E-Mail / Aus; Moderations-/Sanktionstypen verpflichtend; isolierte E2E und Chromium-Test |
 
 ## 23.224 – Typen- und Persistenzvertrag
 
@@ -49,6 +49,14 @@ Stand: 13.11.2026. Nur DEV und isolierte CI. **Phase 22 bleibt technisch abgesch
 - **Status:** `BANNED` wird abgewiesen; `LIMITED` darf eigene (Moderations-)Mitteilungen bestätigen.
 - **Web:** Umschalter pro Eintrag, „Alle als gelesen markieren“, „Zum Inhalt“ markiert per `keepalive` als gelesen, Glocke aktualisiert sich über ein Fenster-Event, Fehlermeldung ohne Zustandsänderung.
 - **Tests:** Service-Unit-Tests, Feed-Unit-Tests, isolierte PostgreSQL/Redis/JWT-HTTP-E2E (`phase23-227-read-state`) und echter Chromium-Test Desktop/Mobil (`phase23-notifications.browser.cjs`, eigener Workflow).
+
+## 23.229 – Benachrichtigungseinstellungen
+- **Kanäle je Typ (Masterplan „In App | E-Mail | Aus“):** `IN_APP` (Standard), `IN_APP_EMAIL` oder `OFF`. E-Mail gibt es nur zusätzlich zur In-App-Mitteilung; gespeichert als `NotificationPreference.inAppEnabled/emailEnabled` (vorhandenes Modell, keine Migration).
+- **Verpflichtend:** `YELLOW_CARD`, `BLUE_CARD`, `RED_CARD`, `LIMITED`, `BAN` sind fest auf In-App + E-Mail (Betreiberentscheidung) und können weder per API noch UI geändert werden (`NOTIFICATION_PREFERENCE_LOCKED`, 400). Abweichende Datenbankzeilen schwächen sie nie ab.
+- **API:** `GET/PUT /api/v1/notifications/preferences`, nur eigene Einstellungen, `AuthGuard`, `private, no-store`, strikter Body ohne doppelte Typen. Speichern als eine Transaktion von Upserts. `BANNED` abgewiesen, `LIMITED` erlaubt.
+- **Wirkung:** `NotificationsService.persist()` erzeugt für einen abgeschalteten optionalen Typ keinen Datensatz (`SKIPPED_PREFERENCE`); Pflichttypen fragen die Einstellungen gar nicht ab. `deliveryChannels()` liefert 23.228 die E-Mail-Entscheidung.
+- **Web:** Abschnitt „Benachrichtigungen“ in den Einstellungen mit Auswahl je Typ, Pflichttypen als feste Liste, Speichern nur bei Änderungen, Fehlermeldung ohne Verlust der Auswahl.
+- **Tests:** Unit (Kanal-Mapping, Sperre, Upserts, Schema, Unterdrückung), isolierte HTTP-E2E `phase23-229-preferences`, Chromium Desktop/Mobil `phase23-preferences.browser.cjs`.
 
 ## Nachweis- und Sicherheitsgrenzen
 

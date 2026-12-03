@@ -7,6 +7,8 @@ on:
       - 'apps/web/src/features/notifications/**'
       - 'apps/web/src/app/benachrichtigungen/**'
       - 'apps/web/test/phase23-notifications.browser.cjs'
+      - 'apps/web/test/phase23-preferences.browser.cjs'
+      - 'apps/web/src/features/settings/**'
       - '.github/workflows/phase23-notifications-browser.yml'
 permissions:
   contents: read
@@ -31,3 +33,7 @@ jobs:
         env:
           PLAYWRIGHT_MODULE_DIR: ${{ runner.temp }}/kurvenfunk-browser/node_modules
         run: node apps/web/test/phase23-notifications.browser.cjs
+      - name: Check per-type notification preferences at desktop and mobile widths
+        env:
+          PLAYWRIGHT_MODULE_DIR: ${{ runner.temp }}/kurvenfunk-browser/node_modules
+        run: node apps/web/test/phase23-preferences.browser.cjs
