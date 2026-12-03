@@ -6,9 +6,14 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/auth-provider';
 import {
   appendInboxPage,
+  applyReadState,
   fetchInboxPage,
   fetchUnreadCount,
+  markAllNotificationsRead,
+  NOTIFICATIONS_CHANGED_EVENT,
+  setNotificationRead,
   type InboxFilter,
+  type InboxNotification,
   type InboxPage,
 } from './notification-inbox-feed';
 import styles from './notification-inbox.module.css';
@@ -19,6 +24,12 @@ interface InboxSnapshot {
   generation: number;
   page: InboxPage;
   unreadCount: number;
+  /** When the first page was fetched; "mark all" never touches newer rows. */
+  loadedAt: Date;
+}
+
+function announceChange() {
+  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
 }
 
 export function NotificationInbox({ apiUrl }: { apiUrl: string }) {
@@ -36,6 +47,9 @@ export function NotificationInbox({ apiUrl }: { apiUrl: string }) {
     filter: InboxFilter;
     generation: number;
   } | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [markingAll, setMarkingAll] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const signedIn = initialized && authenticated && !sessionRecovering && !!token;
   const visible =
@@ -60,13 +74,14 @@ export function NotificationInbox({ apiUrl }: { apiUrl: string }) {
   useEffect(() => {
     const abort = new AbortController();
     if (!signedIn || !token) return () => abort.abort();
+    const loadedAt = new Date();
     Promise.all([
       fetchInboxPage(apiUrl, token, filter, undefined, abort.signal),
       fetchUnreadCount(apiUrl, token, abort.signal),
     ])
       .then(([page, unreadCount]) => {
         if (!abort.signal.aborted)
-          setSnapshot({ token, filter, generation: refresh, page, unreadCount });
+          setSnapshot({ token, filter, generation: refresh, page, unreadCount, loadedAt });
       })
       .catch(() => {
         if (!abort.signal.aborted) setFailedFor({ token, filter, generation: refresh });
@@ -121,6 +136,58 @@ export function NotificationInbox({ apiUrl }: { apiUrl: string }) {
     }
   }
 
+  async function toggleRead(item: InboxNotification) {
+    if (!visible || !token || pendingId) return;
+    const ownerToken = token;
+    setPendingId(item.id);
+    setActionError(null);
+    try {
+      const change = await setNotificationRead(apiUrl, ownerToken, item.id, item.readAt === null);
+      setSnapshot((current) => {
+        if (!current || current.token !== ownerToken) return current;
+        const applied = applyReadState(current.page.items, current.unreadCount, change);
+        // In the unread filter a now-read row leaves the list.
+        const items =
+          current.filter === 'unread'
+            ? applied.items.filter((entry) => entry.readAt === null)
+            : applied.items;
+        return {
+          ...current,
+          unreadCount: applied.unreadCount,
+          page: { ...current.page, items },
+        };
+      });
+      announceChange();
+    } catch {
+      setActionError('Der Lesestatus konnte nicht geändert werden. Bitte versuche es erneut.');
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  async function markAllRead() {
+    if (!visible || !token || markingAll) return;
+    setMarkingAll(true);
+    setActionError(null);
+    try {
+      await markAllNotificationsRead(apiUrl, token, visible.loadedAt);
+      announceChange();
+      setRefresh((value) => value + 1);
+    } catch {
+      setActionError('Die Benachrichtigungen konnten nicht als gelesen markiert werden.');
+    } finally {
+      setMarkingAll(false);
+    }
+  }
+
+  function openTarget(item: InboxNotification) {
+    if (item.readAt !== null || !token) return;
+    // keepalive lets the request finish while the page navigates away.
+    void setNotificationRead(apiUrl, token, item.id, true, { keepalive: true })
+      .then(announceChange)
+      .catch(() => undefined);
+  }
+
   return (
     <div className={styles.page}>
       <header className={styles.intro}>
@@ -161,13 +228,31 @@ export function NotificationInbox({ apiUrl }: { apiUrl: string }) {
               </button>
             </div>
             {visible ? (
-              <span className={styles.count} role="status">
-                {visible.unreadCount === 0
-                  ? 'Keine ungelesenen Mitteilungen'
-                  : String(visible.unreadCount) + ' ungelesen'}
-              </span>
+              <div className={styles.toolbarActions}>
+                <span className={styles.count} role="status">
+                  {visible.unreadCount === 0
+                    ? 'Keine ungelesenen Mitteilungen'
+                    : String(visible.unreadCount) + ' ungelesen'}
+                </span>
+                {visible.unreadCount > 0 ? (
+                  <button
+                    type="button"
+                    className={styles.markAll}
+                    disabled={markingAll}
+                    onClick={() => void markAllRead()}
+                  >
+                    {markingAll ? 'Wird markiert …' : 'Alle als gelesen markieren'}
+                  </button>
+                ) : null}
+              </div>
             ) : null}
           </div>
+
+          {actionError ? (
+            <p className={styles.error} role="alert">
+              {actionError}
+            </p>
+          ) : null}
 
           {failed ? (
             <div className={styles.error} role="alert">
@@ -214,7 +299,24 @@ export function NotificationInbox({ apiUrl }: { apiUrl: string }) {
                           minute: '2-digit',
                         })}
                       </time>
-                      {item.url ? <Link href={item.url}>Zum Inhalt</Link> : null}
+                      <div className={styles.itemActions}>
+                        <button
+                          type="button"
+                          className={styles.readToggle}
+                          disabled={pendingId !== null}
+                          aria-busy={pendingId === item.id}
+                          onClick={() => void toggleRead(item)}
+                        >
+                          {item.readAt === null
+                            ? 'Als gelesen markieren'
+                            : 'Als ungelesen markieren'}
+                        </button>
+                        {item.url ? (
+                          <Link href={item.url} onClick={() => openTarget(item)}>
+                            Zum Inhalt
+                          </Link>
+                        ) : null}
+                      </div>
                     </div>
                   </li>
                 ))}
@@ -230,8 +332,7 @@ export function NotificationInbox({ apiUrl }: { apiUrl: string }) {
           ) : null}
 
           <p className={styles.hint}>
-            Benachrichtigungen werden beim Öffnen noch nicht als gelesen markiert. Die Lesefunktion
-            folgt in Phase 23.227.
+            Beim Öffnen über „Zum Inhalt“ wird eine Benachrichtigung als gelesen markiert.
           </p>
         </section>
       )}

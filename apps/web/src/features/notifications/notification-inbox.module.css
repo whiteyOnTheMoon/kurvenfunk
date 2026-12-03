@@ -63,7 +63,9 @@
 
 .filters button,
 .more button,
-.error button {
+.error button,
+.markAll,
+.readToggle {
   min-height: 2.5rem;
   padding: var(--kf-space-2) var(--kf-space-4);
   border: 1px solid var(--kf-border);
@@ -81,13 +83,17 @@
 
 .filters button:focus-visible,
 .more button:focus-visible,
+.markAll:focus-visible,
+.readToggle:focus-visible,
 .error button:focus-visible,
 .itemFooter a:focus-visible {
   outline: 2px solid var(--kf-accent);
   outline-offset: 2px;
 }
 
-.more button:disabled {
+.more button:disabled,
+.markAll:disabled,
+.readToggle:disabled {
   cursor: wait;
   opacity: 0.6;
 }
@@ -171,4 +177,18 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+.toolbarActions,
+.itemActions {
+  display: flex;
+  align-items: center;
+  gap: var(--kf-space-3);
+  flex-wrap: wrap;
+}
+
+.readToggle {
+  min-height: 2.25rem;
+  padding: var(--kf-space-1) var(--kf-space-3);
+  font-size: 0.875rem;
 }

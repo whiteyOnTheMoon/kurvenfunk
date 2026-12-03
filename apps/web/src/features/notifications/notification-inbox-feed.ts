@@ -169,3 +169,82 @@ export function appendInboxPage(
     }),
   ];
 }
+
+/** Fired after the read state changed so the header bell refreshes its count. */
+export const NOTIFICATIONS_CHANGED_EVENT = 'kurvenfunk:notifications-changed';
+
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+
+export function parseReadState(payload: unknown): { id: string; readAt: string | null } {
+  const data = (payload as { data?: { id?: unknown; readAt?: unknown } } | null)?.data;
+  if (
+    !data ||
+    typeof data.id !== 'string' ||
+    !UUID_V4.test(data.id) ||
+    !(data.readAt === null || validDate(data.readAt))
+  ) {
+    throw new Error('NOTIFICATION_READ_STATE_INVALID');
+  }
+  return { id: data.id, readAt: data.readAt };
+}
+
+/** PUT marks read, DELETE marks unread; both are idempotent on the server. */
+export async function setNotificationRead(
+  apiUrl: string,
+  token: string,
+  id: string,
+  read: boolean,
+  options: { keepalive?: boolean } = {},
+): Promise<{ id: string; readAt: string | null }> {
+  if (!token) throw new Error('NOTIFICATION_AUTH_REQUIRED');
+  if (!UUID_V4.test(id)) throw new Error('NOTIFICATION_ID_INVALID');
+  const response = await fetch(
+    apiUrl.replace(/\/$/, '') + '/api/v1/notifications/' + id + '/read',
+    {
+      method: read ? 'PUT' : 'DELETE',
+      headers: { Authorization: 'Bearer ' + token },
+      cache: 'no-store',
+      keepalive: options.keepalive === true,
+    },
+  );
+  if (!response.ok) throw new Error('NOTIFICATION_READ_STATE_FAILED');
+  return parseReadState(await response.json());
+}
+
+/** Marks everything shown up to `before` as read; newer arrivals stay unread. */
+export async function markAllNotificationsRead(
+  apiUrl: string,
+  token: string,
+  before: Date,
+): Promise<number> {
+  if (!token) throw new Error('NOTIFICATION_AUTH_REQUIRED');
+  const response = await fetch(apiUrl.replace(/\/$/, '') + '/api/v1/notifications/read-all', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    body: JSON.stringify({ before: before.toISOString() }),
+  });
+  if (!response.ok) throw new Error('NOTIFICATION_READ_ALL_FAILED');
+  const updated = ((await response.json()) as { data?: { updated?: unknown } } | null)?.data
+    ?.updated;
+  if (!Number.isSafeInteger(updated) || (updated as number) < 0) {
+    throw new Error('NOTIFICATION_READ_ALL_INVALID');
+  }
+  return updated as number;
+}
+
+/** Applies a confirmed server read state to the visible list and count. */
+export function applyReadState(
+  items: InboxNotification[],
+  unreadCount: number,
+  change: { id: string; readAt: string | null },
+): { items: InboxNotification[]; unreadCount: number } {
+  let delta = 0;
+  const next = items.map((item) => {
+    if (item.id !== change.id) return item;
+    if (item.readAt === null && change.readAt !== null) delta = -1;
+    if (item.readAt !== null && change.readAt === null) delta = 1;
+    return { ...item, readAt: change.readAt };
+  });
+  return { items: next, unreadCount: Math.max(0, unreadCount + delta) };
+}
