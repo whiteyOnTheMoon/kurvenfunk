@@ -1,11 +1,6 @@
-import { AdminPlaceholder } from '../../../features/admin/admin-placeholder';
+import { AdminUserSearch } from '../../../features/admin/system-pages/admin-user-search';
+import { env } from '../../../lib/env';
 
 export default function AdminUsersPage() {
-  return (
-    <AdminPlaceholder
-      eyebrow="Community"
-      title="Benutzer"
-      description="Benutzerkonten, Rollen und Accountstatus verwalten."
-    />
-  );
+  return <AdminUserSearch apiUrl={env.API_URL} />;
 }

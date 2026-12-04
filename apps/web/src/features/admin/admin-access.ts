@@ -24,6 +24,7 @@ export const adminNavigation = [
   { href: '/admin/benutzer', label: 'Benutzer', shortLabel: 'BE', roles: administratorRoles },
   { href: '/admin/moderation', label: 'Moderation', shortLabel: 'MO', roles: moderatorRoles },
   { href: '/admin/forum', label: 'Forum', shortLabel: 'FO', roles: moderatorRoles },
+  { href: '/admin/audit', label: 'Audit-Log', shortLabel: 'AU', roles: administratorRoles },
   { href: '/admin/system', label: 'System', shortLabel: 'SY', roles: administratorRoles },
 ] as const;
 

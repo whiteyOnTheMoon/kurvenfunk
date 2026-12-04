@@ -97,7 +97,7 @@ test('administrators and superadministrators see all registered admin sections',
     for (const link of getAdminNavigation(user)) {
       assert.equal(canAccessAdminPath(user, link.href), true, link.href);
     }
-    assert.equal(getAdminNavigation(user).length, 11);
+    assert.equal(getAdminNavigation(user).length, 12);
   }
 });
 
@@ -114,6 +114,11 @@ test('combined roles use the union of privileges', () => {
   assert.equal(canAccessAdminPath(user, '/admin/artikel'), true);
   assert.equal(canAccessAdminPath(user, '/admin/moderation'), true);
   assert.equal(canAccessAdminPath(user, '/admin/system'), false);
+  assert.equal(canAccessAdminPath(user, '/admin/audit'), false);
+  assert.equal(
+    canAccessAdminPath(user, '/admin/benutzer/00000000-0000-4000-8000-000000000001'),
+    false,
+  );
 });
 
 test('completed community accounts land on the portal homepage', () => {

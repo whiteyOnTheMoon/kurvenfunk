@@ -1,11 +1,6 @@
-import { AdminPlaceholder } from '../../../features/admin/admin-placeholder';
+import { AdminSystemStatus } from '../../../features/admin/system-pages/admin-system-status';
+import { env } from '../../../lib/env';
 
 export default function AdminSystemPage() {
-  return (
-    <AdminPlaceholder
-      eyebrow="Plattform"
-      title="System"
-      description="Systemstatus und technische Verwaltungsbereiche anzeigen."
-    />
-  );
+  return <AdminSystemStatus apiUrl={env.API_URL} />;
 }
