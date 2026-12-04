@@ -1,0 +1,42 @@
+name: Phase 27 query budget
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays 04:17 UTC, outside the deploy windows.
+    - cron: '17 4 * * 1'
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - 'packages/database/prisma/**'
+      - 'apps/api/src/modules/articles/**'
+      - 'apps/api/src/modules/comments/**'
+      - 'apps/api/src/modules/forums/**'
+      - 'apps/api/src/modules/notifications/**'
+      - 'apps/api/src/modules/profiles/**'
+      - 'infrastructure/tests/perf/**'
+      - '.github/workflows/phase27-query-budget.yml'
+permissions:
+  contents: read
+jobs:
+  query-budget:
+    name: Hot read endpoints within budget at production-like volume (disposable DB)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v2
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - name: Build API and shared packages
+        env:
+          NODE_ENV: production
+          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+        run: |
+          pnpm --filter=@kurvenfunk/database generate
+          pnpm turbo build --filter=api
+      - name: Seed ~1.2 M rows and check the query budget
+        run: bash infrastructure/tests/perf/run-query-budget.sh

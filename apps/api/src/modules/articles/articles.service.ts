@@ -886,7 +886,7 @@ export class ArticlesService {
   async findPublishedBySlug(slug: string) {
     const now = new Date();
 
-    return this.database.article.findFirst({
+    const article = await this.database.article.findFirst({
       where: {
         slug,
         status: 'PUBLISHED',
@@ -974,18 +974,17 @@ export class ArticlesService {
             },
           },
         },
-        _count: {
-          select: {
-            comments: {
-              where: {
-                status: 'VISIBLE',
-                deletedAt: null,
-              },
-            },
-          },
-        },
       },
     });
+    if (!article) return null;
+
+    // Phase 27.260: counted separately. A relation _count with a filter made
+    // Prisma aggregate the comments of EVERY article before joining (the
+    // slug is no equality on the grouped column), ~80 ms at 300k comments.
+    const comments = await this.database.comment.count({
+      where: { articleId: article.id, status: 'VISIBLE', deletedAt: null },
+    });
+    return { ...article, _count: { comments } };
   }
 
   async getStartpageNews(options: StartpageNewsOptions): Promise<StartpageNews> {

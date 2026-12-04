@@ -639,8 +639,8 @@ model Reaction {
 
   @@unique([userId, commentId])
   @@unique([userId, postId])
-  @@index([commentId])
-  @@index([postId])
+  @@index([commentId, type])
+  @@index([postId, type])
   @@index([userId])
 }
 
