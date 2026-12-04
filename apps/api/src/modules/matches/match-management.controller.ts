@@ -11,7 +11,9 @@ import type { AuthenticatedRequest } from '../auth/auth.types';
 import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { MatchManagementService } from './match-management.service';
+import { InvalidatesReadCache } from '../../infrastructure/cache/read-cache.interceptor';
 
+@InvalidatesReadCache('sport')
 @Controller('matches')
 export class MatchManagementController {
   constructor(private readonly management: MatchManagementService) {}

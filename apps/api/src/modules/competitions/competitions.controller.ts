@@ -11,12 +11,18 @@ import type { AuthenticatedRequest } from '../auth/auth.types';
 import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { CompetitionsService } from './competitions.service';
+import {
+  InvalidatesReadCache,
+  ReadCached,
+} from '../../infrastructure/cache/read-cache.interceptor';
 
+@InvalidatesReadCache('sport')
 @Controller('competitions')
 export class CompetitionsController {
   constructor(private readonly competitionsService: CompetitionsService) {}
 
   @Get()
+  @ReadCached('sport', 300)
   findAll() {
     return this.competitionsService.findAll();
   }
@@ -28,6 +34,7 @@ export class CompetitionsController {
   }
 
   @Get(':slug')
+  @ReadCached('sport', 300)
   findBySlug(@Param('slug') slug: string) {
     return this.competitionsService.findBySlug(slug);
   }
