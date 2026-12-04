@@ -37,3 +37,23 @@ Autoren, keine Nutzer-IDs und keine Forenbeiträge.
 
 Den Index löschen genügt: Beim nächsten Sync (≤ 60 s) oder Worker-Neustart wird
 er automatisch mit Einstellungen neu aufgebaut.
+
+## Suche in der API und im Web (233, 234)
+
+- `GET /api/v1/search?q=…&limit=1..10&club=<uuid>` ist öffentlich und liefert
+  Ergebnisse gruppiert nach `articles`, `clubs` und `threads`. Der Suchbegriff
+  hat 2 bis 100 Zeichen.
+- **Ranking:** Zuerst Meilisearch-Relevanz (Wörter, Tippfehler, Nähe, Feld,
+  Exaktheit), dann Aktualität (`publishedAt` bzw. `lastPostAt`). Für den
+  Lieblingsverein gibt es einen festen Bonus von +0,15 auf den Score: knapp
+  schlechtere Treffer des eigenen Vereins rücken nach vorne, irrelevante nicht.
+  Die Web-App übergibt den Lieblingsverein nur bei `fanPreference = CLUB`.
+- **Schlüssel:** Die API bekommt nie den Master-Key, sondern `MEILI_SEARCH_KEY`.
+  Dieser Key darf nur `search` auf den drei Indizes. Der Worker legt ihn mit
+  fester UID an. `infrastructure/scripts/meilisearch/configure-search-key.sh`
+  leitet den Wert offline ab (HMAC-SHA256(Master-Key, UID)) und schreibt ihn in
+  die private `.env.<ziel>`. Die Deploy-Skripte rufen das automatisch auf.
+- Ohne Key, ohne Index oder bei einer Meilisearch-Störung antwortet `/search`
+  mit `503 SEARCH_UNAVAILABLE`. Die Seite `/suche` zeigt dann einen Hinweis.
+- Wenn der Master-Key rotiert wird, ändert sich der abgeleitete Key mit. Danach
+  das Skript (bzw. das Deploy-Skript) erneut ausführen und die API neu starten.

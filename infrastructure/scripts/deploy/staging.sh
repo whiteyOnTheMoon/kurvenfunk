@@ -107,6 +107,14 @@ echo "=== Apply database migrations ==="
   run --rm migrate
 
 echo
+echo "=== Derive search-only Meilisearch key for the API (Phase 24) ==="
+# Idempotent and offline; stores MEILI_SEARCH_KEY in the private env file.
+# Never blocks the deployment: without it only /search answers 503.
+if ! bash infrastructure/scripts/meilisearch/configure-search-key.sh staging; then
+  echo "WARNING: search key not configured; search stays unavailable."
+fi
+
+echo
 echo "=== Deploy STAGING application ==="
 "${COMPOSE[@]}" \
   up -d --remove-orphans

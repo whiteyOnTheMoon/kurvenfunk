@@ -1,5 +1,10 @@
 import { createLogger } from '@kurvenfunk/logger';
-import { QUEUE_NAMES, SEARCH_INDEXES, type SearchIndexName } from '@kurvenfunk/types';
+import {
+  QUEUE_NAMES,
+  SEARCH_API_KEY_UID,
+  SEARCH_INDEXES,
+  type SearchIndexName,
+} from '@kurvenfunk/types';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -73,6 +78,16 @@ export class SearchIndexService {
     return this.meili;
   }
 
+  /** 233: the API's key may only search the public indexes. */
+  async ensureSearchKey(): Promise<void> {
+    await this.client().ensureKey(
+      SEARCH_API_KEY_UID,
+      'kurvenfunk-public-search',
+      ['search'],
+      ALL_SEARCH_INDEXES,
+    );
+  }
+
   /** Indexes that do not exist yet (fresh install or lost Meili volume). */
   async missingIndexes(): Promise<SearchIndexName[]> {
     const meili = this.client();
@@ -86,6 +101,7 @@ export class SearchIndexService {
   /** 236: complete rebuild from PostgreSQL, atomically swapped in. */
   async reindex(uids: SearchIndexName[] = ALL_SEARCH_INDEXES, now = new Date()): Promise<number> {
     const meili = this.client();
+    await this.ensureSearchKey();
     let total = 0;
     for (const uid of uids) {
       const rebuild = uid + '_rebuild';

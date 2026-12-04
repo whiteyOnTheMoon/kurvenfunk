@@ -40,6 +40,7 @@ export class MeiliClient {
     }
     if (response.status === 404) throw new MeiliError('MEILI_NOT_FOUND');
     if (!response.ok) throw new MeiliError('MEILI_HTTP_' + response.status);
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }
 
@@ -118,5 +119,28 @@ export class MeiliClient {
     await this.waitFor(
       await this.request<Task>('POST', '/swap-indexes', [{ indexes: [first, second] }]),
     );
+  }
+
+  /**
+   * Ensures a key with exactly `actions` on `indexes` under a fixed uid.
+   * Actions cannot be changed on an existing key, so a drifted key is
+   * deleted and recreated (same uid, therefore the same derived value).
+   */
+  async ensureKey(uid: string, name: string, actions: string[], indexes: string[]): Promise<void> {
+    const path = '/keys/' + encodeURIComponent(uid);
+    try {
+      const key = await this.request<{ actions: string[]; indexes: string[]; expiresAt: unknown }>(
+        'GET',
+        path,
+      );
+      const same = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join();
+      if (same(key.actions, actions) && same(key.indexes, indexes) && key.expiresAt === null) {
+        return;
+      }
+      await this.request('DELETE', path);
+    } catch (error) {
+      if (!(error instanceof MeiliError && error.message === 'MEILI_NOT_FOUND')) throw error;
+    }
+    await this.request('POST', '/keys', { uid, name, actions, indexes, expiresAt: null });
   }
 }

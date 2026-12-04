@@ -7,12 +7,16 @@ import {
   type ThreadSearchDocument,
 } from '@kurvenfunk/types';
 
+const RELEVANCE_RULES = ['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness'];
+
 /** Index settings: only public, non-sensitive fields are searchable. */
 export const INDEX_SETTINGS: Record<SearchIndexName, Record<string, unknown>> = {
   [SEARCH_INDEXES.ARTICLES]: {
     searchableAttributes: ['title', 'lead', 'clubNames', 'competitionName'],
     filterableAttributes: ['clubIds'],
     sortableAttributes: ['publishedAt'],
+    // 234: relevance first, then recency as tie-breaker.
+    rankingRules: [...RELEVANCE_RULES, 'publishedAt:desc'],
     displayedAttributes: ['id', 'slug', 'title', 'lead', 'clubIds', 'publishedAt', 'url'],
   },
   [SEARCH_INDEXES.CLUBS]: {
@@ -23,6 +27,7 @@ export const INDEX_SETTINGS: Record<SearchIndexName, Record<string, unknown>> = 
     searchableAttributes: ['title', 'clubName', 'forumName'],
     filterableAttributes: ['clubId'],
     sortableAttributes: ['lastPostAt'],
+    rankingRules: [...RELEVANCE_RULES, 'lastPostAt:desc'],
     displayedAttributes: [
       'id',
       'slug',

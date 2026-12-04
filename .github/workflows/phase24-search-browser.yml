@@ -1,0 +1,33 @@
+name: Phase 24 search Chromium regression
+on:
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - 'apps/web/src/features/search/**'
+      - 'apps/web/src/app/suche/**'
+      - 'apps/web/test/phase24-search.browser.cjs'
+      - '.github/workflows/phase24-search-browser.yml'
+permissions:
+  contents: read
+jobs:
+  search-browser:
+    name: Isolated real Chromium search page (no DEV writes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v2
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - name: Install isolated Playwright Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kurvenfunk-browser" --no-save --ignore-scripts playwright@1.55.1 esbuild@0.25.12
+          node "$RUNNER_TEMP/kurvenfunk-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check grouped search, debounce, errors and favourite club at desktop and mobile widths
+        env:
+          PLAYWRIGHT_MODULE_DIR: ${{ runner.temp }}/kurvenfunk-browser/node_modules
+        run: node apps/web/test/phase24-search.browser.cjs

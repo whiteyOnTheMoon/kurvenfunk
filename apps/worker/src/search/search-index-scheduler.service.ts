@@ -36,6 +36,7 @@ export class SearchIndexSchedulerService implements OnApplicationBootstrap {
     );
     // Self-healing after a lost Meili volume; must not block worker start.
     try {
+      await this.search.ensureSearchKey();
       if ((await this.search.missingIndexes()).length > 0) {
         await this.queue.add(
           SEARCH_INDEX_JOB_NAMES.REINDEX,
