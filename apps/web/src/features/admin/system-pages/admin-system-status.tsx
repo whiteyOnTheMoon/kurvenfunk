@@ -23,7 +23,14 @@ interface SystemStatus {
     string,
     { waiting: number; active: number; delayed: number; failed: number } | null
   >;
+  slowQueries?: {
+    available: boolean;
+    thresholdMs: number;
+    items: { query: string; calls: number; meanMs: number; maxMs: number; totalMs: number }[];
+  };
 }
+
+const numberFormat = new Intl.NumberFormat('de-AT', { maximumFractionDigits: 1 });
 
 const STATE_LABELS: Record<State, string> = {
   ok: 'Betriebsbereit',
@@ -131,6 +138,55 @@ export function AdminSystemStatus({ apiUrl }: { apiUrl: string }) {
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section aria-labelledby="slow-queries-heading">
+            <h2 id="slow-queries-heading">Langsamste Datenbankabfragen</h2>
+            {resource.data.slowQueries?.available ? (
+              <>
+                <p className={styles.muted}>
+                  Durchschnittliche Laufzeit seit dem letzten Datenbankstart. Ab{' '}
+                  {resource.data.slowQueries.thresholdMs} ms wird eine Abfrage zusätzlich ohne
+                  Parameterwerte im Datenbank-Log protokolliert.
+                </p>
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Abfrage</th>
+                        <th scope="col">Aufrufe</th>
+                        <th scope="col">Ø ms</th>
+                        <th scope="col">Max ms</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {resource.data.slowQueries.items.map((item, index) => (
+                        <tr key={index}>
+                          <td>
+                            <code className={styles.query}>{item.query}</code>
+                          </td>
+                          <td>{numberFormat.format(item.calls)}</td>
+                          <td>
+                            {item.meanMs >= resource.data.slowQueries!.thresholdMs ? (
+                              <span className={`${styles.badge} ${styles.down}`}>
+                                {numberFormat.format(item.meanMs)}
+                              </span>
+                            ) : (
+                              numberFormat.format(item.meanMs)
+                            )}
+                          </td>
+                          <td>{numberFormat.format(item.maxMs)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ) : (
+              <p className={styles.muted}>
+                Abfragestatistik nicht verfügbar (pg_stat_statements ist nicht geladen).
+              </p>
+            )}
           </section>
         </>
       ) : null}

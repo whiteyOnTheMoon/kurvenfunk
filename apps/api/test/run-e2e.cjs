@@ -87,6 +87,10 @@ async function run() {
       '-e',
       'POSTGRES_DB=kurvenfunk_e2e',
       'postgres:17-alpine',
+      // Same statistics setup as compose.yml (Phase 27.261).
+      'postgres',
+      '-c',
+      'shared_preload_libraries=pg_stat_statements',
     );
     containers.push(postgres);
     setupStep = 'start isolated Redis';
