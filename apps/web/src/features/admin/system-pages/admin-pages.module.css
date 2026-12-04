@@ -203,3 +203,11 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.query {
+  display: block;
+  max-width: 48rem;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

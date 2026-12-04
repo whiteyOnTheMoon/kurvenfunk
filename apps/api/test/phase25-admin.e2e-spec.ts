@@ -254,4 +254,33 @@ describe('Phase 25 – admin system over HTTP with disposable PostgreSQL', () =>
     );
     expect(JSON.stringify(body)).not.toMatch(/127\.0\.0\.1|password|secret/iu);
   });
+
+  it('261: slow-query report lists normalized statements without parameter values', async () => {
+    // A unique literal that must never show up in the report.
+    await database.$queryRawUnsafe('SELECT pg_sleep(0.01)::text, $1::text', 'p27-' + suffix);
+    const body: unknown = (await get('system/status', subjects.admin).expect(200)).body;
+    const report = (
+      body as {
+        data: {
+          slowQueries: {
+            available: boolean;
+            thresholdMs: number;
+            items: { query: string; calls: number; meanMs: number }[];
+          };
+        };
+      }
+    ).data.slowQueries;
+    expect(report.available).toBe(true);
+    expect(report.thresholdMs).toBe(500);
+    expect(report.items.length).toBeGreaterThan(0);
+    expect(report.items.length).toBeLessThanOrEqual(10);
+    for (const item of report.items) {
+      expect(typeof item.query).toBe('string');
+      expect(item.query.length).toBeLessThanOrEqual(300);
+      expect(typeof item.calls).toBe('number');
+      expect(typeof item.meanMs).toBe('number');
+    }
+    expect(JSON.stringify(report)).not.toContain('p27-' + suffix);
+    expect(JSON.stringify(report)).not.toMatch(/pg_stat_statements/u);
+  });
 });
