@@ -20,7 +20,7 @@ interface StartpageArticle {
   priority: NewsPriority;
 }
 
-interface StartpageResponse {
+export interface StartpageResponse {
   variant: 'CLUB' | 'NEUTRAL';
   favoriteClub: {
     id: string;
@@ -37,7 +37,17 @@ interface StartpageResponse {
   articles: StartpageArticle[];
 }
 
+/** 27.262: neutral startpage rendered on the server for anonymous visitors. */
+export interface StartpageInitialData {
+  startpage: StartpageResponse;
+  matches: PublicMatch[];
+  tableRows: PublicStanding[];
+  /** Server time, so the match split renders identically on both sides. */
+  now: number;
+}
+
 interface PersonalizedStartpageProps {
+  initial?: StartpageInitialData;
   apiUrl: string;
 }
 
@@ -54,7 +64,7 @@ interface PublicClub {
   slug: string;
 }
 
-interface PublicMatch {
+export interface PublicMatch {
   id: string;
   kickoff: string;
   matchday: number | null;
@@ -65,7 +75,7 @@ interface PublicMatch {
   awayClub: PublicClub;
 }
 
-interface PublicStanding {
+export interface PublicStanding {
   id: string;
   position: number;
   played: number;
@@ -74,11 +84,11 @@ interface PublicStanding {
   club: PublicClub;
 }
 
-interface MatchesResponse {
+export interface MatchesResponse {
   data?: { matches: PublicMatch[] } | null;
 }
 
-interface StandingsResponse {
+export interface StandingsResponse {
   data?: { standings: PublicStanding[] } | null;
 }
 
@@ -267,17 +277,23 @@ function SectionHeading({ title, meta }: { title: string; meta?: string }) {
   );
 }
 
-export function PersonalizedStartpage({ apiUrl }: PersonalizedStartpageProps) {
+export function PersonalizedStartpage({ apiUrl, initial }: PersonalizedStartpageProps) {
   const { authenticated, initialized, token, user } = useAuth();
-  const [startpage, setStartpage] = useState<StartpageResponse>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>();
-  const [matches, setMatches] = useState<PublicMatch[]>([]);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [tableRows, setTableRows] = useState<PublicStanding[]>([]);
+  const [loadedStartpage, setStartpage] = useState<StartpageResponse>();
+  const [loadingState, setLoading] = useState(initial === undefined);
+  const [errorState, setError] = useState<string>();
+  const [matches, setMatches] = useState<PublicMatch[]>(initial?.matches ?? []);
+  const [currentTime, setCurrentTime] = useState(initial?.now ?? 0);
+  const [tableRows, setTableRows] = useState<PublicStanding[]>(initial?.tableRows ?? []);
 
   useEffect(() => {
     if (!initialized) {
+      return;
+    }
+
+    const personalized = authenticated && Boolean(token);
+    if (!personalized && initial) {
+      // The neutral startpage is already in the server HTML.
       return;
     }
 
@@ -286,8 +302,6 @@ export function PersonalizedStartpage({ apiUrl }: PersonalizedStartpageProps) {
     async function loadStartpage() {
       setLoading(true);
       setError(undefined);
-
-      const personalized = authenticated && Boolean(token);
 
       try {
         const response = await fetch(
@@ -329,9 +343,19 @@ export function PersonalizedStartpage({ apiUrl }: PersonalizedStartpageProps) {
     void loadStartpage();
 
     return () => controller.abort();
-  }, [apiUrl, authenticated, initialized, token, user?.fanPreference, user?.favoriteClubId]);
+  }, [
+    apiUrl,
+    authenticated,
+    initial,
+    initialized,
+    token,
+    user?.fanPreference,
+    user?.favoriteClubId,
+  ]);
 
+  const sportsFromServer = initial !== undefined;
   useEffect(() => {
+    if (sportsFromServer) return;
     const controller = new AbortController();
 
     async function loadRealSports() {
@@ -362,9 +386,15 @@ export function PersonalizedStartpage({ apiUrl }: PersonalizedStartpageProps) {
 
     void loadRealSports();
     return () => controller.abort();
-  }, [apiUrl]);
+  }, [apiUrl, sportsFromServer]);
 
-  if (!initialized || loading) {
+  // Anonymous visitors keep the neutral startpage from the server HTML.
+  const neutralFromServer = initial !== undefined && !(authenticated && Boolean(token));
+  const startpage = neutralFromServer ? initial.startpage : loadedStartpage;
+  const loading = neutralFromServer ? false : loadingState;
+  const error = neutralFromServer ? undefined : errorState;
+
+  if ((!initialized && !initial) || loading) {
     return <StartpageLoadingState />;
   }
 

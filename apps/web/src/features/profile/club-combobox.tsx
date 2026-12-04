@@ -102,7 +102,10 @@ function getClubLogoUrl(club: Club): string {
 
 function ClubLogo({ club }: { club: Club }) {
   return (
+    // eslint-disable-next-line @next/next/no-img-element -- SVG/external club crests: next/image cannot optimise them; fixed size + lazy loading instead.
     <img
+      loading="lazy"
+      decoding="async"
       className={styles.logo}
       src={getClubLogoUrl(club)}
       alt=""

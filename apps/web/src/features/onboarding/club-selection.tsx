@@ -160,11 +160,14 @@ export function ClubSelection({
               />
 
               {club.logo?.externalUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- SVG/external club crests: next/image cannot optimise them; fixed size + lazy loading instead.
                 <img
                   src={club.logo.externalUrl}
                   alt={club.logo.altText ?? `${club.name} logo`}
                   width={64}
                   height={64}
+                  loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <span aria-hidden="true">{getClubInitials(club)}</span>

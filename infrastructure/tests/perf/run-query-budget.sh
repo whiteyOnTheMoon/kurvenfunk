@@ -5,7 +5,8 @@
 # all migrations, seeds infrastructure/tests/perf/seed-volume.sql, starts the
 # BUILT API (apps/api/dist) and checks the hot read endpoints against their
 # latency budget. Never touches DEV/STAGING/PROD; everything is removed at
-# the end. Usage from the repository root after `pnpm turbo build`:
+# the end. PERF_WEB=1 also measures Web Vitals (docs/operations/web-performance.md).
+# Usage from the repository root after `pnpm turbo build`:
 #   bash infrastructure/tests/perf/run-query-budget.sh
 set -Eeuo pipefail
 
