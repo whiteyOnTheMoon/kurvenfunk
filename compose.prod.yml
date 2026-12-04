@@ -34,6 +34,15 @@ services:
     volumes:
       - /srv/kurvenfunk/prod/redis:/data
 
+  monitor:
+    environment:
+      MONITOR_ENVIRONMENT: PROD
+      MONITOR_DISK_PATHS: ${MONITOR_DISK_PATHS:-/backups}
+      MONITOR_BACKUP_DIRS: ${MONITOR_BACKUP_DIRS:-postgres=/backups/postgres:26,keycloak=/backups/keycloak:26}
+    volumes:
+      # 278: backups are only read; /srv also gives the data disk usage.
+      - /srv/kurvenfunk/prod/backups:/backups:ro
+
   keycloak:
     command:
       - start

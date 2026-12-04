@@ -149,6 +149,8 @@ services:
       STORAGE_FORCE_PATH_STYLE: ${STORAGE_FORCE_PATH_STYLE:-true}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       READ_CACHE_ENABLED: ${READ_CACHE_ENABLED:-true}
+      # Phase 29: shared secret for GET /health/traffic (monitor only).
+      MONITORING_TOKEN: ${MONITORING_TOKEN:-}
       # Phase 24: search-only key, derived by configure-search-key.sh.
       MEILI_URL: http://meilisearch:7700
       MEILI_SEARCH_KEY: ${MEILI_SEARCH_KEY:-}
@@ -270,6 +272,61 @@ services:
       start_period: 10s
 
     networks:
+      - backend
+
+  # Phase 29: monitoring (docs/operations/monitoring.md). Same image as the
+  # worker, own process, so a dead worker is still reported. Alerts go to
+  # Telegram and/or e-mail; nothing is sent while both are unconfigured.
+  monitor:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    command: ['node', 'dist/monitoring/main.js']
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      DATABASE_URL: ${DATABASE_URL}
+      MEILI_URL: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MONITORING_TOKEN: ${MONITORING_TOKEN:-}
+      MONITOR_ENVIRONMENT: ${MONITOR_ENVIRONMENT:-}
+      MONITOR_TELEGRAM_BOT_TOKEN: ${MONITOR_TELEGRAM_BOT_TOKEN:-}
+      MONITOR_TELEGRAM_CHAT_ID: ${MONITOR_TELEGRAM_CHAT_ID:-}
+      MONITOR_MAIL_TO: ${MONITOR_MAIL_TO:-}
+      MONITOR_HOST_CHECKS: ${MONITOR_HOST_CHECKS:-false}
+      MONITOR_DISK_PATHS: ${MONITOR_DISK_PATHS:-}
+      MONITOR_BACKUP_DIRS: ${MONITOR_BACKUP_DIRS:-}
+      MONITOR_IMPORT_MAX_AGE_MINUTES: ${MONITOR_IMPORT_MAX_AGE_MINUTES:-0}
+      MONITOR_DIGEST_HOUR: ${MONITOR_DIGEST_HOUR:-8}
+      # Monitor mail is independent of the notification transport (DEV
+      # notifications stay in Mailpit, monitor alerts must reach a person).
+      WEB_URL: ${WEB_URL}
+      MAIL_TRANSPORT: ${MONITOR_MAIL_TRANSPORT:-}
+      MAIL_FROM: ${MAIL_FROM:-noreply@kurvenfunk.at}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-KURVENFUNK}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      MAIL_SMTP_HOST: ${MAIL_SMTP_HOST:-}
+      MAIL_SMTP_PORT: ${MAIL_SMTP_PORT:-}
+      MAIL_SMTP_ENCRYPTION: ${MAIL_SMTP_ENCRYPTION:-}
+      MAIL_SMTP_USERNAME: ${MAIL_SMTP_USERNAME:-}
+      MAIL_SMTP_PASSWORD: ${MAIL_SMTP_PASSWORD:-}
+      MAIL_M365_TENANT_ID: ${MAIL_M365_TENANT_ID:-}
+      MAIL_M365_CLIENT_ID: ${MAIL_M365_CLIENT_ID:-}
+      MAIL_M365_CLIENT_SECRET: ${MAIL_M365_CLIENT_SECRET:-}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    networks:
+      - frontend
       - backend
 
   keycloak:

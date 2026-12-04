@@ -60,6 +60,14 @@ services:
       SPORTS_IMPORT_RESULTS_INTERVAL_MS: ${SPORTS_IMPORT_RESULTS_INTERVAL_MS:-900000}
       SPORTS_IMPORT_LIVE_INTERVAL_MS: ${SPORTS_IMPORT_LIVE_INTERVAL_MS:-60000}
 
+  monitor:
+    environment:
+      MONITOR_ENVIRONMENT: DEV
+      MONITOR_DISK_PATHS: ${MONITOR_DISK_PATHS:-/host/project-disk}
+    volumes:
+      # statfs probe only: same filesystem as the Docker data of DEV.
+      - ./infrastructure:/host/project-disk:ro
+
   keycloak:
     environment:
       KC_HOSTNAME: https://auth-dev.kurvenfunk.at
