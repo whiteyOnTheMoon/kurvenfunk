@@ -48,3 +48,24 @@ export interface ThreadSearchDocument {
   lastPostAt: number | null;
   url: string;
 }
+
+/**
+ * Fixed uid of the search-only API key. Meilisearch derives the key value as
+ * HMAC-SHA256(masterKey, uid); see infrastructure/scripts/meilisearch.
+ */
+export const SEARCH_API_KEY_UID = '5f1e3c3a-6b7d-4c56-9a2b-24a0c0de5ea5';
+
+export const SEARCH_QUERY_MAX_LENGTH = 100;
+export const SEARCH_RESULTS_PER_GROUP_MAX = 10;
+
+export type ArticleSearchResult = Omit<ArticleSearchDocument, 'clubNames' | 'competitionName'>;
+export type ClubSearchResult = ClubSearchDocument;
+export type ThreadSearchResult = ThreadSearchDocument;
+
+/** GET /search – results grouped by type (233). */
+export interface SearchResponse {
+  query: string;
+  articles: ArticleSearchResult[];
+  clubs: ClubSearchResult[];
+  threads: ThreadSearchResult[];
+}

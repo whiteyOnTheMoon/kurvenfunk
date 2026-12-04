@@ -61,6 +61,13 @@ const apiEnvSchema = z
       .default('true')
       .transform((value) => value === 'true'),
 
+    // Phase 24: search-only key (never the master key). Without it /search is 503.
+    MEILI_URL: z.string().url().default('http://meilisearch:7700'),
+    MEILI_SEARCH_KEY: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(1).optional(),
+    ),
+
     SWAGGER_ENABLED: z
       .enum(['true', 'false'])
       .default('false')

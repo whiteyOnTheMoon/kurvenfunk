@@ -14,6 +14,11 @@ function fakeMeili() {
   const indexes = new Map<string, { settings: unknown; docs: Map<string, Doc> }>();
   const client = {
     indexes,
+    keys: [] as unknown[],
+    ensureKey: jest.fn((...args: unknown[]) => {
+      client.keys.push(args);
+      return Promise.resolve();
+    }),
     indexExists: jest.fn((uid: string) => Promise.resolve(indexes.has(uid))),
     createIndex: jest.fn((uid: string) => {
       indexes.set(uid, { settings: null, docs: new Map() });
@@ -103,6 +108,12 @@ describe('Phase 24 – search indexing (230–232, 235, 236)', () => {
       searchableAttributes: ['title', 'lead', 'clubNames', 'competitionName'],
     });
     expect(watermark).toEqual(now);
+    expect(meili.ensureKey).toHaveBeenCalledWith(
+      '5f1e3c3a-6b7d-4c56-9a2b-24a0c0de5ea5',
+      'kurvenfunk-public-search',
+      ['search'],
+      ['articles', 'clubs', 'threads'],
+    );
   });
 
   it('236: a rebuild replaces stale documents without an empty index in between', async () => {

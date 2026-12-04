@@ -177,6 +177,14 @@ export function AppShell({ children, apiUrl }: { children: React.ReactNode; apiU
           <Navigation />
 
           <div className={styles.headerActions}>
+            <Link
+              href="/suche"
+              className={styles.notificationLink}
+              aria-label="Suche"
+              title="Suche"
+            >
+              <span aria-hidden="true">🔍</span>
+            </Link>
             <NotificationBell apiUrl={apiUrl} />
             <UserMenu />
 

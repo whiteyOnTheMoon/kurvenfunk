@@ -95,6 +95,7 @@ jobs:
           bash -n infrastructure/scripts/keycloak/configure-email-registration.sh
           bash -n infrastructure/scripts/keycloak/configure-transactional-email.sh
           bash -n infrastructure/scripts/keycloak/configure-notification-mailer.sh
+          bash -n infrastructure/scripts/meilisearch/configure-search-key.sh
           node --check infrastructure/scripts/keycloak/smtp-config.mjs
           node --test infrastructure/scripts/keycloak/smtp-config.test.mjs
           bash -n infrastructure/scripts/keycloak/apply-dev-branding.sh
