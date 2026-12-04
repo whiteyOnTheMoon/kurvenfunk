@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { recordResponse } from './common/metrics/api-traffic';
 
 /**
  * Phase 26.252/253: the API only serves JSON and stored images, never
@@ -33,6 +34,12 @@ export function configureApplication(app: INestApplication): void {
     origin: configService.getOrThrow<string>('WEB_URL'),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type', 'X-Request-Id'],
+  });
+
+  // 29.272: request/5xx counters for the monitor (after the response is sent).
+  app.use((_request: Request, response: Response, next: NextFunction) => {
+    response.on('finish', () => recordResponse(response.statusCode));
+    next();
   });
 
   app.setGlobalPrefix('api/v1');
