@@ -14,6 +14,7 @@ on:
       - 'apps/api/src/modules/forums/**'
       - 'apps/api/src/modules/notifications/**'
       - 'apps/api/src/modules/profiles/**'
+      - 'apps/web/**'
       - 'infrastructure/tests/perf/**'
       - '.github/workflows/phase27-query-budget.yml'
 permissions:
@@ -22,7 +23,7 @@ jobs:
   query-budget:
     name: Hot read endpoints within budget at production-like volume (disposable DB)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@v2
@@ -31,12 +32,24 @@ jobs:
           cache: true
           install: false
       - run: pnpm install --frozen-lockfile
-      - name: Build API and shared packages
+      - name: Build API, web and shared packages
         env:
           NODE_ENV: production
           DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+          # Must match web-vitals.mjs: the CSP connect-src is fixed at build time.
+          WEB_URL: http://127.0.0.1:38300
+          API_URL: http://127.0.0.1:38080
+          AUTH_URL: http://127.0.0.1:38999
         run: |
           pnpm --filter=@kurvenfunk/database generate
-          pnpm turbo build --filter=api
-      - name: Seed ~1.2 M rows and check the query budget
-        run: bash infrastructure/tests/perf/run-query-budget.sh
+          pnpm turbo build --filter=api --filter=web
+      - name: Install Chromium for Web Vitals
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kurvenfunk-browser" --no-save --ignore-scripts playwright@1.55.1
+          node "$RUNNER_TEMP/kurvenfunk-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Seed ~1.2 M rows, check the query budget and Web Vitals
+        env:
+          PERF_WEB: '1'
+        run: |
+          PLAYWRIGHT_MODULE_DIR="$RUNNER_TEMP/kurvenfunk-browser/node_modules" \
+            bash infrastructure/tests/perf/run-query-budget.sh

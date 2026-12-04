@@ -49,6 +49,7 @@ export function AccountDeletionPanel({ apiUrl, nickname }: AccountDeletionPanelP
         return;
       }
       // Identity and sessions are gone; a full navigation drops the in-memory tokens.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard reload, router.push would keep the tokens in memory.
       window.location.assign('/');
     } catch {
       setError('Dein Account konnte nicht gelöscht werden. Bitte versuche es später erneut.');

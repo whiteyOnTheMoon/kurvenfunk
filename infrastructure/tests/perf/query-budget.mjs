@@ -5,6 +5,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
+import { runWebVitals, WEB_BUDGETS, WEB_PORT } from './web-vitals.mjs';
 
 const root = new URL('../../..', import.meta.url).pathname.replace(/\/$/, '');
 const container = process.env.PERF_PG_CONTAINER;
@@ -39,7 +40,7 @@ const env = {
   REDIS_HOST: '127.0.0.1',
   REDIS_PORT: process.env.REDIS_PORT,
   REDIS_PASSWORD: process.env.REDIS_PASSWORD,
-  WEB_URL: 'http://localhost:3000',
+  WEB_URL: `http://127.0.0.1:${WEB_PORT}`,
   KEYCLOAK_ISSUER: issuer,
   KEYCLOAK_JWKS_URL: `http://127.0.0.1:${jwks.address().port}/jwks`,
   KEYCLOAK_AUDIENCE: 'kurvenfunk-api',
@@ -140,8 +141,33 @@ for (const row of rows) {
     console.log('explain failed');
   }
 }
+let webFailed = [];
+if (process.env.PERF_WEB === '1') {
+  const hotClub = psql(
+    `SELECT c.slug FROM "Thread" t JOIN "Forum" f ON f.id=t."forumId" JOIN "Club" c ON c.id=f."clubId" WHERE t.slug='perf-thema-1'`,
+  ).trim();
+  const web = await runWebVitals({
+    root,
+    apiUrl: 'http://127.0.0.1:38080',
+    pages: [
+      ['startseite', '/'],
+      ['news', '/news'],
+      ['artikel (hot)', '/artikel/perf-artikel-1'],
+      ['tabelle', '/tabelle'],
+      ['verein', '/vereine/perf-club-1'],
+      ['forum thema (hot)', `/forum/verein/${hotClub}/thema/${hotThread}`],
+    ],
+  });
+  console.table(web);
+  console.log(`Web budgets: ${JSON.stringify(WEB_BUDGETS)}`);
+  webFailed = web.filter((r) => !r.ok);
+}
 api.kill();
 jwks.close();
+if (webFailed.length > 0) {
+  console.error(`WEB_VITALS_FAILED: ${webFailed.map((r) => r.name).join(', ')}`);
+  process.exitCode = 1;
+}
 const failed = results.filter((r) => !r.ok);
 if (failed.length > 0) {
   if (failed.some((r) => r.status >= 500)) console.log(log.slice(-3000));

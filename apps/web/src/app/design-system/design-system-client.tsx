@@ -367,10 +367,12 @@ export function DesignSystemClient() {
 
             <div className={styles.themePreview}>
               {activeTheme.slug ? (
+                // eslint-disable-next-line @next/next/no-img-element -- SVG/external club crests: next/image cannot optimise them; fixed size + lazy loading instead.
                 <img
                   className={styles.themeLogo}
                   src={`/clubs/${activeTheme.slug}.svg`}
                   alt={`${activeTheme.name} Logo`}
+                  decoding="async"
                 />
               ) : null}
 
