@@ -2,6 +2,11 @@ name: kurvenfunk-dev
 
 services:
   cloudflared:
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '5'
     image: cloudflare/cloudflared:2026.11.1
     command:
       - tunnel
@@ -71,6 +76,11 @@ services:
       - /srv/kurvenfunk/dev/meilisearch:/meili_data
 
   minio:
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '5'
     # Maintained MinIO fork: upstream minio/minio images were withdrawn from
     # Docker Hub (not pullable anymore). Same as the E2E runner; drop-in for
     # the existing /data volume, runs as root like upstream did.
@@ -96,6 +106,11 @@ services:
     restart: unless-stopped
 
   mailpit:
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '5'
     image: axllent/mailpit:v1.27
     restart: unless-stopped
     environment:

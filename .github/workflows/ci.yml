@@ -430,6 +430,8 @@ jobs:
           pnpm --filter @kurvenfunk/database exec prisma migrate deploy
           pnpm --filter worker build
           pnpm --filter worker exec node test/phase21-201-real-queue.e2e.cjs
+          # Phase 26 (248, 249): privacy retention against the same throwaway database.
+          pnpm --filter worker exec node test/phase26-retention.e2e.cjs
 
   docker-worker-build:
     name: Docker builds (worker, migrations, web)
