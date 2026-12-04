@@ -103,6 +103,10 @@ jobs:
           node --test infrastructure/scripts/keycloak/smtp-config.test.mjs
           bash -n infrastructure/scripts/keycloak/apply-dev-branding.sh
           node --test infrastructure/scripts/keycloak/branding.test.mjs
+          bash -n infrastructure/scripts/keycloak/configure-production-realm.sh
+          bash -n infrastructure/scripts/prod/runtime-preflight.sh
+          bash -n infrastructure/scripts/deploy/production.sh
+          node --test infrastructure/scripts/prod/prod-env.test.mjs
           bash -n infrastructure/scripts/verify/dev-phase20-182-free-live.sh
           bash -n infrastructure/scripts/verify/dev-phase20-182-api-activate.sh
           bash -n infrastructure/scripts/verify/dev-phase20-182-final-preflight.sh

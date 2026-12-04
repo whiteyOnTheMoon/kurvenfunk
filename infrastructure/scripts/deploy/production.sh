@@ -86,6 +86,21 @@ echo "=== Validate Compose configuration ==="
 "${COMPOSE[@]}" config --quiet
 
 echo
+echo "=== Check .env.prod (Phase 31.288; key names only, never values) ==="
+# Secrets must not be shared with STAGING; its checkout lives next to this one.
+STAGING_ENV_FILE="${STAGING_ENV_FILE:-$HOME/www/kurvenfunk-staging/.env.staging}"
+ENV_CHECK=(node infrastructure/scripts/prod/prod-env.mjs check .env.prod --profile production)
+ENV_MOUNTS=(-v "$PROJECT_DIR:/w:ro")
+if [[ -f "$STAGING_ENV_FILE" ]]; then
+  ENV_CHECK+=(--compare /staging.env)
+  ENV_MOUNTS+=(-v "$STAGING_ENV_FILE:/staging.env:ro")
+fi
+if ! docker run --rm --network none "${ENV_MOUNTS[@]}" -w /w node:24-alpine "${ENV_CHECK[@]}"; then
+  echo "ERROR: .env.prod is not ready for PRODUCTION (see docs/operations/production-readiness.md)."
+  exit 1
+fi
+
+echo
 echo "=== Build release images ==="
 "${COMPOSE[@]}" \
   --profile deployment \
