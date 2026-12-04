@@ -1,0 +1,33 @@
+name: Phase 25 admin Chromium regression
+on:
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - 'apps/web/src/features/admin/**'
+      - 'apps/web/src/app/admin/**'
+      - 'apps/web/test/phase25-admin.browser.cjs'
+      - '.github/workflows/phase25-admin-browser.yml'
+permissions:
+  contents: read
+jobs:
+  admin-browser:
+    name: Isolated real Chromium admin dashboard, users, audit and system (no DEV writes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v2
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - name: Install isolated Playwright Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kurvenfunk-browser" --no-save --ignore-scripts playwright@1.55.1 esbuild@0.25.12
+          node "$RUNNER_TEMP/kurvenfunk-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Check admin pages at desktop and mobile widths
+        env:
+          PLAYWRIGHT_MODULE_DIR: ${{ runner.temp }}/kurvenfunk-browser/node_modules
+        run: node apps/web/test/phase25-admin.browser.cjs
