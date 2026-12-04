@@ -5,6 +5,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
+import { runWebQuality } from './web-quality.mjs';
 import { runWebVitals, WEB_BUDGETS, WEB_PORT } from './web-vitals.mjs';
 
 const root = new URL('../../..', import.meta.url).pathname.replace(/\/$/, '');
@@ -142,6 +143,7 @@ for (const row of rows) {
   }
 }
 let webFailed = [];
+let qualityFailures = [];
 if (process.env.PERF_WEB === '1') {
   const hotClub = psql(
     `SELECT c.slug FROM "Thread" t JOIN "Forum" f ON f.id=t."forumId" JOIN "Club" c ON c.id=f."clubId" WHERE t.slug='perf-thema-1'`,
@@ -157,6 +159,40 @@ if (process.env.PERF_WEB === '1') {
       ['verein', '/vereine/perf-club-1'],
       ['forum thema (hot)', `/forum/verein/${hotClub}/thema/${hotThread}`],
     ],
+    after: async ({ browser, base }) => {
+      const matchId = psql(`SELECT id FROM "Match" ORDER BY kickoff DESC LIMIT 1`).trim();
+      const quality = await runWebQuality({
+        browser,
+        base,
+        pages: [
+          { name: 'startseite', path: '/' },
+          { name: 'news', path: '/news' },
+          {
+            name: 'artikel',
+            path: '/artikel/perf-artikel-1',
+            jsonLd: ['NewsArticle', 'BreadcrumbList'],
+          },
+          { name: 'tabelle', path: '/tabelle' },
+          { name: 'spiele', path: '/spiele' },
+          { name: 'spiel', path: `/spiele/${matchId}`, jsonLd: ['SportsEvent', 'BreadcrumbList'] },
+          {
+            name: 'verein',
+            path: '/vereine/perf-club-1',
+            jsonLd: ['SportsTeam', 'BreadcrumbList'],
+          },
+          // 282: club colours that are hard to read on (yellow, light blue, silver).
+          { name: 'verein gelb', path: '/vereine/perf-club-2' },
+          { name: 'verein hellblau', path: '/vereine/perf-club-3' },
+          { name: 'verein silber', path: '/vereine/perf-club-10' },
+          { name: 'forum', path: '/forum' },
+          { name: 'forum verein', path: `/forum/verein/${hotClub}` },
+          { name: 'forum thema', path: `/forum/verein/${hotClub}/thema/${hotThread}` },
+          { name: 'suche', path: '/suche?q=perf', canonical: false, keyboard: false },
+        ],
+      });
+      console.table(quality.rows);
+      qualityFailures = quality.failures;
+    },
   });
   console.table(web);
   console.log(`Web budgets: ${JSON.stringify(WEB_BUDGETS)}`);
@@ -164,6 +200,10 @@ if (process.env.PERF_WEB === '1') {
 }
 api.kill();
 jwks.close();
+if (qualityFailures.length > 0) {
+  console.error(`WEB_QUALITY_FAILED:\n- ${qualityFailures.join('\n- ')}`);
+  process.exitCode = 1;
+}
 if (webFailed.length > 0) {
   console.error(`WEB_VITALS_FAILED: ${webFailed.map((r) => r.name).join(', ')}`);
   process.exitCode = 1;

@@ -232,7 +232,7 @@ export function ForumReportQueue({ apiUrl }: { apiUrl: string }) {
   if (!canModerate || !token) return <p>Für diesen Bereich fehlen die Berechtigungen.</p>;
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>Forum-Moderation</p>
         <h1>Offene Beitragsmeldungen</h1>
@@ -262,6 +262,6 @@ export function ForumReportQueue({ apiUrl }: { apiUrl: string }) {
             />
           ))}
       </section>
-    </main>
+    </div>
   );
 }

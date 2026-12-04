@@ -147,7 +147,7 @@ export function ProfilePage({ apiUrl }: ProfilePageProps) {
 
   if (!authenticated) {
     return (
-      <main className={styles.page}>
+      <div className={styles.page}>
         <div className={styles.container}>
           <section className={styles.stateCard}>
             <span className={styles.eyebrow}>Mein Profil</span>
@@ -155,13 +155,13 @@ export function ProfilePage({ apiUrl }: ProfilePageProps) {
             <p>Dein Kurvenfunk-Profil ist nur sichtbar, wenn du angemeldet bist.</p>
           </section>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (failed || !profile) {
     return (
-      <main className={styles.page}>
+      <div className={styles.page}>
         <div className={styles.container}>
           <section className={styles.stateCard}>
             <span className={styles.eyebrow}>Mein Profil</span>
@@ -169,14 +169,14 @@ export function ProfilePage({ apiUrl }: ProfilePageProps) {
             <p>Bitte versuche es später noch einmal.</p>
           </section>
         </div>
-      </main>
+      </div>
     );
   }
 
   const title = profile.displayName?.trim() || profile.nickname || 'Kurvenfunk User';
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.container}>
         <section className={styles.hero}>
           <div className={styles.identity}>
@@ -312,6 +312,6 @@ export function ProfilePage({ apiUrl }: ProfilePageProps) {
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

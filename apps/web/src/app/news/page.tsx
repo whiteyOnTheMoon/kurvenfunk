@@ -6,6 +6,14 @@ import {
 } from '../../features/articles/news-overview';
 import { env } from '../../lib/env';
 import { fetchPublicData } from '../../lib/server-api';
+import { pageMetadata } from '../../lib/seo';
+
+export const metadata = pageMetadata(env.WEB_URL, {
+  title: 'News',
+  description:
+    'Alle aktuellen Nachrichten zum österreichischen Fußball, filterbar nach Verein und Bewerb.',
+  path: '/news',
+});
 
 export default async function NewsPage() {
   const [page, clubs, competitions] = await Promise.all([

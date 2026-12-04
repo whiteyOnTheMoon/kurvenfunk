@@ -953,7 +953,7 @@ export function ArticleEditor({ apiUrl, articleId }: ArticleEditorProps) {
       ) : null}
 
       <div className={styles.workspace}>
-        <main className={styles.main}>
+        <div className={styles.main}>
           <section className={styles.metadata}>
             <Field label="Titel">
               <Input
@@ -1093,7 +1093,7 @@ export function ArticleEditor({ apiUrl, articleId }: ArticleEditorProps) {
               <EditorContent editor={editor} />
             </div>
           </section>
-        </main>
+        </div>
 
         <aside className={styles.sidebar}>
           <section className={styles.sidebarCard}>

@@ -347,7 +347,7 @@ export function DesignSystemClient() {
         </div>
       </header>
 
-      <main className={styles.main}>
+      <div className={styles.main}>
         <section className={styles.section}>
           <div className={styles.sectionHeader}>
             <h2>Theme</h2>
@@ -672,7 +672,7 @@ export function DesignSystemClient() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       <Modal
         open={modalOpen}

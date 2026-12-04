@@ -10,7 +10,9 @@ import {
   resolveDefaultKurvenfunkTheme,
 } from '../features/personalization/club-theme';
 import { PersonalizedClubTheme } from '../features/personalization/personalized-club-theme';
+import { JsonLd } from '../components/seo/json-ld';
 import { env } from '../lib/env';
+import { organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, websiteJsonLd } from '../lib/seo';
 
 import '@kurvenfunk/ui/tokens.css';
 import '@kurvenfunk/ui/components.css';
@@ -27,8 +29,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Kurvenfunk',
-  description: 'Austrian football news and community',
+  metadataBase: new URL(env.WEB_URL),
+  applicationName: SITE_NAME,
+  title: { default: `${SITE_NAME} – Österreichischer Fußball`, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'de_AT',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: 'summary' },
 };
 
 const defaultKurvenfunkThemeStyle = clubThemeToCssProperties(
@@ -43,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       style={defaultKurvenfunkThemeStyle}
     >
       <body>
+        <JsonLd data={[organizationJsonLd(env.WEB_URL), websiteJsonLd(env.WEB_URL)]} />
         <AuthProvider apiUrl={env.API_URL} authUrl={env.AUTH_URL}>
           <PersonalizedClubTheme apiUrl={env.API_URL} />
           <OnboardingGate>

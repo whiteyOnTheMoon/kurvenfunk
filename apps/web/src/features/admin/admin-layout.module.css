@@ -286,3 +286,29 @@
     padding-block: var(--kf-space-6);
   }
 }
+
+/* 280: first focusable element; visible only while focused. */
+.skipLink {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--kf-surface);
+  color: var(--kf-text);
+  font-weight: 700;
+  text-decoration: underline;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus,
+.skipLink:focus-visible {
+  transform: none;
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.main:focus {
+  outline: none;
+}

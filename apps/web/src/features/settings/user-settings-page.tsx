@@ -191,7 +191,7 @@ export function UserSettingsPage({ apiUrl }: UserSettingsPageProps) {
 
   if (!authenticated) {
     return (
-      <main className={styles.page}>
+      <div className={styles.page}>
         <div className={styles.container}>
           <section className={styles.stateCard}>
             <span className={styles.eyebrow}>Einstellungen</span>
@@ -199,12 +199,12 @@ export function UserSettingsPage({ apiUrl }: UserSettingsPageProps) {
             <p>Deine persönlichen Einstellungen sind nur angemeldet verfügbar.</p>
           </section>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.container}>
         <header className={styles.header}>
           <span className={styles.eyebrow}>Mein Kurvenfunk</span>
@@ -394,6 +394,6 @@ export function UserSettingsPage({ apiUrl }: UserSettingsPageProps) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

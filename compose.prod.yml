@@ -26,6 +26,11 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  web:
+    environment:
+      # Phase 30: the only environment search engines may index.
+      SEO_INDEXING: 'true'
+
   postgres:
     volumes:
       - /srv/kurvenfunk/prod/postgres:/var/lib/postgresql/data

@@ -4,7 +4,7 @@ import { NotificationInbox } from '../../features/notifications/notification-inb
 import { env } from '../../lib/env';
 
 export const metadata: Metadata = {
-  title: 'Benachrichtigungen | Kurvenfunk',
+  title: 'Benachrichtigungen',
   robots: { index: false, follow: false },
 };
 

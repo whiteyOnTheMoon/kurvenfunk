@@ -214,7 +214,7 @@ export function ClubThreadDetail({
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.intro}>
         <Link href={`/forum/verein/${encodeURIComponent(clubSlug)}`} className={styles.backLink}>
           Zurück zum Vereinsforum
@@ -374,6 +374,6 @@ export function ClubThreadDetail({
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

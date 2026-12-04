@@ -13,6 +13,48 @@ SELECT ('00000000-0000-4000-8000-0000000001' || lpad(g::text, 2, '0'))::uuid,
        'Perf Club ' || g, 'perf-club-' || g, '#112233', 'rgba(17, 34, 51, 1)', now()
 FROM generate_series(1, 12) g;
 
+-- Phase 30: varied club colours (white, yellow, light blue … the hard cases
+-- for contrast) and a Bundesliga schedule/table, so the accessibility and
+-- SEO checks see club theming, match pages and SportsEvent data.
+UPDATE "Club" c SET "color1Hex" = v.hex, "color1Rgba" = v.rgba
+FROM (VALUES
+  (1, '#FFFFFF', 'rgba(255, 255, 255, 1)'), (2, '#FFD700', 'rgba(255, 215, 0, 1)'),
+  (3, '#00A3E0', 'rgba(0, 163, 224, 1)'),   (4, '#E30613', 'rgba(227, 6, 19, 1)'),
+  (5, '#007A3D', 'rgba(0, 122, 61, 1)'),    (6, '#6A0DAD', 'rgba(106, 13, 173, 1)'),
+  (7, '#000000', 'rgba(0, 0, 0, 1)'),       (8, '#FF6600', 'rgba(255, 102, 0, 1)'),
+  (9, '#8B0000', 'rgba(139, 0, 0, 1)'),     (10, '#C0C0C0', 'rgba(192, 192, 192, 1)'),
+  (11, '#003399', 'rgba(0, 51, 153, 1)'),   (12, '#FFEE00', 'rgba(255, 238, 0, 1)')
+) AS v(n, hex, rgba)
+WHERE c.slug = 'perf-club-' || v.n;
+
+INSERT INTO "Competition" (id, name, "shortName", slug, type, "updatedAt")
+VALUES ('00000000-0000-4000-8000-0000000000b1', 'Perf Bundesliga', 'BL', 'austrian-bundesliga', 'LEAGUE', now());
+INSERT INTO "Season" (id, "competitionId", name, slug, "startDate", "endDate", status, active, "updatedAt")
+VALUES ('00000000-0000-4000-8000-0000000000b2', '00000000-0000-4000-8000-0000000000b1', '2026/27', '2026-27',
+        (now() - interval '120 days')::date, (now() + interval '180 days')::date, 'ACTIVE', true, now());
+INSERT INTO "Stage" (id, "seasonId", name, slug, type, sequence, "updatedAt")
+VALUES ('00000000-0000-4000-8000-0000000000b3', '00000000-0000-4000-8000-0000000000b2', 'Grunddurchgang',
+        'grunddurchgang', 'REGULAR', 1, now());
+
+-- 22 matchdays of 6 games; the first 12 are played.
+INSERT INTO "Match" (id, "homeClubId", "awayClubId", "competitionId", "seasonId", "stageId", kickoff, matchday, status, "homeScore", "awayScore", "updatedAt")
+SELECT gen_random_uuid(),
+       ('00000000-0000-4000-8000-0000000001' || lpad(((d + i) % 12 + 1)::text, 2, '0'))::uuid,
+       ('00000000-0000-4000-8000-0000000001' || lpad(((d + 11 - i) % 12 + 1)::text, 2, '0'))::uuid,
+       '00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000b2',
+       '00000000-0000-4000-8000-0000000000b3',
+       now() + ((d - 12) * 7 || ' days')::interval + (i || ' hours')::interval, d,
+       CASE WHEN d <= 12 THEN 'FINISHED'::"MatchStatus" ELSE 'SCHEDULED'::"MatchStatus" END,
+       CASE WHEN d <= 12 THEN (d + i) % 4 END, CASE WHEN d <= 12 THEN (d * i) % 3 END, now()
+FROM generate_series(1, 22) d, generate_series(0, 5) i;
+
+INSERT INTO "Standing" (id, "competitionId", "seasonId", "stageId", "clubId", position, played, won, drawn, lost, "goalsFor", "goalsAgainst", "goalDifference", points, "updatedAt")
+SELECT gen_random_uuid(), '00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000b2',
+       '00000000-0000-4000-8000-0000000000b3',
+       ('00000000-0000-4000-8000-0000000001' || lpad(g::text, 2, '0'))::uuid,
+       g, 12, 12 - g, g % 3, g - g % 3, 30 - g, 10 + g, 20 - 2 * g, 3 * (12 - g) + g % 3, now()
+FROM generate_series(1, 12) g;
+
 INSERT INTO "User" (id, "keycloakSubject", nickname, "onboardingCompleted", "fanPreference", "favoriteClubId", "updatedAt")
 SELECT gen_random_uuid(), 'perf-subject-' || g, 'perfuser' || g, true,
        CASE WHEN g % 3 = 0 THEN 'NEUTRAL'::"FanPreference" ELSE 'CLUB'::"FanPreference" END,

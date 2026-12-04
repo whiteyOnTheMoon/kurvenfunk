@@ -186,7 +186,7 @@ export function UserModerationHistory({ apiUrl, userId }: { apiUrl: string; user
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.top}>
         <Link href="/admin/moderation">← Zur Moderationsübersicht</Link>
         <button
@@ -348,6 +348,6 @@ export function UserModerationHistory({ apiUrl, userId }: { apiUrl: string; user
           </section>
         </>
       ) : null}
-    </main>
+    </div>
   );
 }

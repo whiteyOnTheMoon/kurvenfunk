@@ -163,7 +163,7 @@ test('converts theme to CSS custom properties', () => {
     '--kf-club-emphasis-dark': '#007A3D',
     '--kf-club-emphasis-dark-on': '#FFFFFF',
     '--kf-club-link-light': '#007A3D',
-    '--kf-club-link-dark': '#309362',
+    '--kf-club-link-dark': '#4FA379',
   });
 });
 
@@ -209,6 +209,87 @@ test('converts the default Kurvenfunk theme to CSS properties', async () => {
     '--kf-club-emphasis-dark': '#A8E63E',
     '--kf-club-emphasis-dark-on': '#000000',
     '--kf-club-link-light': '#0F1113',
-    '--kf-club-link-dark': '#828384',
+    '--kf-club-link-dark': '#939495',
   });
+});
+
+// 282: every club colour, however light or saturated, must yield readable pairs.
+function luminance(hex) {
+  const value = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const channel = parseInt(value.slice(i, i + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(first, second) {
+  const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+const toRgba = (hex) => {
+  const v = hex.replace('#', '');
+  return `rgba(${parseInt(v.slice(0, 2), 16)}, ${parseInt(v.slice(2, 4), 16)}, ${parseInt(v.slice(4, 6), 16)}, 1)`;
+};
+
+test('club themes keep WCAG AA contrast for hard club colours', () => {
+  const hardColours = [
+    '#FFFFFF',
+    '#FFD700',
+    '#FFEE00',
+    '#00A3E0',
+    '#C0C0C0',
+    '#A8E63E',
+    '#FF6600',
+    '#E30613',
+    '#007A3D',
+    '#6A0DAD',
+    '#000000',
+    '#8B0000',
+    '#003399',
+    '#7F7F7F',
+  ];
+  const failures = [];
+  for (const color1 of hardColours) {
+    for (const accent of [color1, '#FFFFFF', '#FFEE00', '#000000']) {
+      const theme = resolveClubTheme({
+        color1Hex: color1,
+        color1Rgba: toRgba(color1),
+        color2Hex: null,
+        color2Rgba: null,
+        color3Hex: null,
+        color3Rgba: null,
+        accentColorHex: accent,
+        accentColorRgba: toRgba(accent),
+      });
+      const css = clubThemeToCssProperties(theme);
+      const pairs = [
+        ['color1/on', theme.color1, theme.onColor1, 4.5],
+        ['accent/on', theme.accent, theme.onAccent, 4.5],
+        [
+          'emphasis light/on',
+          css['--kf-club-emphasis-light'],
+          css['--kf-club-emphasis-light-on'],
+          4.5,
+        ],
+        [
+          'emphasis dark/on',
+          css['--kf-club-emphasis-dark'],
+          css['--kf-club-emphasis-dark-on'],
+          4.5,
+        ],
+        // Club-coloured links as text on the page surface. Emphasis fills always
+        // carry their own readable text, so they need no contrast to the page.
+        ['link on white', css['--kf-club-link-light'], '#FFFFFF', 4.5],
+        ['link on light muted', css['--kf-club-link-light'], '#F3F4F4', 4.5],
+        ['link on dark', css['--kf-club-link-dark'], '#171A1D', 4.5],
+        ['link on dark muted', css['--kf-club-link-dark'], '#2A2D31', 4.5],
+      ];
+      for (const [name, a, b, min] of pairs) {
+        const ratio = contrast(a, b);
+        if (ratio < min)
+          failures.push(`${color1}/${accent} ${name}: ${a} vs ${b} = ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
 });

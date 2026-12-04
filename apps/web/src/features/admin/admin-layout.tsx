@@ -44,6 +44,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className={styles.adminShell}>
+      <a href="#main-content" className={styles.skipLink}>
+        Zum Inhalt springen
+      </a>
       <aside className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
           <Link href="/admin" className={styles.adminBrand}>
@@ -103,7 +106,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className={styles.main}>
+        <main id="main-content" tabIndex={-1} className={styles.main}>
           <div className={styles.content}>{children}</div>
         </main>
       </div>

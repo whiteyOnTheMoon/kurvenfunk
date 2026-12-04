@@ -171,7 +171,7 @@ export function StandingsPage({ apiUrl, initialData }: StandingsPageProps) {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>
@@ -297,6 +297,6 @@ export function StandingsPage({ apiUrl, initialData }: StandingsPageProps) {
           </div>
         ) : null}
       </section>
-    </main>
+    </div>
   );
 }
