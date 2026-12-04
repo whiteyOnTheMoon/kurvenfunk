@@ -17,6 +17,7 @@ import {
 import { ensureFreshToken } from './token-refresh';
 import { isTemporaryIdentityFailure } from './auth-failure';
 import type { AdminRole } from '../admin/admin-access';
+import { readSessionHint, writeSessionHint } from '../../lib/session-hint';
 
 type UserStatus = 'ACTIVE' | 'LIMITED' | 'BANNED';
 
@@ -111,34 +112,6 @@ async function fetchCurrentUser(apiUrl: string, token: string): Promise<CurrentU
   }
 
   return body.data;
-}
-
-/**
- * Phase 27.262: only browsers that signed in before run Keycloak's
- * check-sso. check-sso without a silent iframe is a full-page redirect to
- * Keycloak and back, which doubled the first load for every anonymous
- * visitor. The hint holds no token or identity, just "1".
- */
-const SESSION_HINT_KEY = 'kurvenfunk.auth.session-hint';
-
-function hasSessionHint(): boolean {
-  try {
-    return window.localStorage.getItem(SESSION_HINT_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function setSessionHint(present: boolean): void {
-  try {
-    if (present) {
-      window.localStorage.setItem(SESSION_HINT_KEY, '1');
-    } else {
-      window.localStorage.removeItem(SESSION_HINT_KEY);
-    }
-  } catch {
-    // Storage blocked: the visitor stays anonymous until they log in.
-  }
 }
 
 /** A login callback (`#state=…&code=…`) must always be processed. */
@@ -277,7 +250,7 @@ export function AuthProvider({ apiUrl, authUrl, children }: AuthProviderProps) {
     }, 30_000);
 
     initialization ??= client.init({
-      ...(hasSessionHint() || isLoginCallback() ? { onLoad: 'check-sso' as const } : {}),
+      ...(readSessionHint() || isLoginCallback() ? { onLoad: 'check-sso' as const } : {}),
       pkceMethod: 'S256',
       checkLoginIframe: false,
     });
@@ -288,7 +261,7 @@ export function AuthProvider({ apiUrl, authUrl, children }: AuthProviderProps) {
           return;
         }
 
-        setSessionHint(isAuthenticated && Boolean(client.token));
+        writeSessionHint(isAuthenticated && Boolean(client.token));
         if (!isAuthenticated || !client.token) {
           clearSession();
           setInitialized(true);
@@ -320,7 +293,7 @@ export function AuthProvider({ apiUrl, authUrl, children }: AuthProviderProps) {
   const login = useCallback(async () => {
     const client = getKeycloak(authUrl);
 
-    setSessionHint(true);
+    writeSessionHint(true);
     await client.login({
       redirectUri: `${window.location.origin}/login`,
     });
@@ -329,7 +302,7 @@ export function AuthProvider({ apiUrl, authUrl, children }: AuthProviderProps) {
   const loginWithGoogle = useCallback(async () => {
     const client = getKeycloak(authUrl);
 
-    setSessionHint(true);
+    writeSessionHint(true);
     await client.login({
       redirectUri: `${window.location.origin}/login`,
       idpHint: 'google',
@@ -338,7 +311,7 @@ export function AuthProvider({ apiUrl, authUrl, children }: AuthProviderProps) {
 
   const loginForAppeals = useCallback(async () => {
     const client = getKeycloak(authUrl);
-    setSessionHint(true);
+    writeSessionHint(true);
     await client.login({ redirectUri: `${window.location.origin}/appeals` });
   }, [authUrl]);
 
@@ -346,7 +319,7 @@ export function AuthProvider({ apiUrl, authUrl, children }: AuthProviderProps) {
     const client = getKeycloak(authUrl);
 
     logoutRequestedRef.current = true;
-    setSessionHint(false);
+    writeSessionHint(false);
     currentUserRef.current = undefined;
     setAuthenticated(false);
     setToken(undefined);

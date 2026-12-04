@@ -2,18 +2,18 @@
 
 import { Button, EmptyState, Select, Skeleton } from '@kurvenfunk/ui';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import styles from './news-overview.module.css';
 
-interface Club {
+export interface Club {
   id: string;
   name: string;
   shortName: string | null;
   slug: string;
 }
 
-interface Competition {
+export interface Competition {
   id: string;
   name: string;
   shortName: string | null;
@@ -31,7 +31,7 @@ interface Article {
   clubs: Club[];
 }
 
-interface ArticleResponse {
+export interface ArticleResponse {
   data: {
     items: Article[];
     pagination: {
@@ -49,7 +49,15 @@ interface CompetitionResponse {
   data: Competition[];
 }
 
+/** 27.262: first page and filter options rendered on the server. */
+export interface NewsOverviewInitialData {
+  page: ArticleResponse['data'];
+  clubs: Club[];
+  competitions: Competition[];
+}
+
 interface NewsOverviewProps {
+  initial?: NewsOverviewInitialData;
   apiUrl: string;
 }
 
@@ -98,18 +106,22 @@ function ArticleCard({ article }: { article: Article }) {
   );
 }
 
-export function NewsOverview({ apiUrl }: NewsOverviewProps) {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [clubs, setClubs] = useState<Club[]>([]);
-  const [competitions, setCompetitions] = useState<Competition[]>([]);
+export function NewsOverview({ apiUrl, initial }: NewsOverviewProps) {
+  const [articles, setArticles] = useState<Article[]>(initial?.page.items ?? []);
+  const [clubs, setClubs] = useState<Club[]>(initial?.clubs ?? []);
+  const [competitions, setCompetitions] = useState<Competition[]>(initial?.competitions ?? []);
+  // The unfiltered first page is already in the server HTML.
+  const skipInitialArticles = useRef(initial !== undefined);
 
   const [clubFilter, setClubFilter] = useState('');
   const [competitionFilter, setCompetitionFilter] = useState('');
 
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [hasNextPage, setHasNextPage] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(
+    initial?.page.pagination.nextCursor ?? null,
+  );
+  const [hasNextPage, setHasNextPage] = useState(initial?.page.pagination.hasNextPage ?? false);
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(initial === undefined);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -146,7 +158,9 @@ export function NewsOverview({ apiUrl }: NewsOverviewProps) {
     [apiUrl, clubFilter, competitionFilter],
   );
 
+  const filtersFromServer = initial !== undefined;
   useEffect(() => {
+    if (filtersFromServer) return;
     const controller = new AbortController();
 
     async function loadFilters() {
@@ -183,9 +197,13 @@ export function NewsOverview({ apiUrl }: NewsOverviewProps) {
     return () => {
       controller.abort();
     };
-  }, [apiUrl]);
+  }, [apiUrl, filtersFromServer]);
 
   useEffect(() => {
+    if (skipInitialArticles.current) {
+      skipInitialArticles.current = false;
+      return;
+    }
     const controller = new AbortController();
 
     async function loadArticles() {

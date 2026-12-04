@@ -108,6 +108,14 @@ gegen echtes PostgreSQL.
 - Voraussetzung pro Umgebung: Der Session-Revoker-Client ist eingerichtet
   (`infrastructure/scripts/keycloak/configure-session-revoker.sh`). Ohne ihn antwortet die Löschung mit 503.
 
+## Browser-Speicher (27.262)
+
+- Tokens liegen nur im Arbeitsspeicher der Seite, nie in `localStorage` oder Cookies.
+- Cookie `kf_session_hint=1` (erstanbieterseitig, `SameSite=Lax`, 400 Tage): gesetzt beim Login, gelöscht
+  beim Logout oder wenn Keycloak keine Sitzung mehr meldet. Enthält keine Kennung; es steuert nur, ob die
+  Seite beim Laden die bestehende Anmeldung prüft. Technisch notwendig für den Login-Dienst, daher kein
+  Einwilligungsbanner nötig; in der Datenschutzerklärung aufführen.
+
 ## Offene Punkte (Vorschläge, noch nicht umgesetzt)
 
 - **Benachrichtigungen:** Vorschlag: gelesene Benachrichtigungen nach

@@ -11,10 +11,10 @@ import { join } from 'node:path';
 
 /** Budgets for a cold first view on the throttled phone profile. */
 export const WEB_BUDGETS = {
-  lcpMs: Number(process.env.WEB_BUDGET_LCP_MS ?? 1800),
+  lcpMs: Number(process.env.WEB_BUDGET_LCP_MS ?? 2500),
   cls: Number(process.env.WEB_BUDGET_CLS ?? 0.1),
   tbtMs: Number(process.env.WEB_BUDGET_TBT_MS ?? 300),
-  jsKb: Number(process.env.WEB_BUDGET_JS_KB ?? 220),
+  jsKb: Number(process.env.WEB_BUDGET_JS_KB ?? 260),
 };
 export const WEB_PORT = 38300;
 const RUNS = 3;

@@ -31,7 +31,7 @@ interface StandingRow {
   };
 }
 
-interface StandingsData {
+export interface StandingsData {
   competition: {
     id: string;
     name: string;
@@ -57,6 +57,11 @@ interface ApiResponse {
 
 interface StandingsPageProps {
   apiUrl: string;
+  /**
+   * 27.262: standings rendered on the server. `undefined` means the server
+   * could not load them and the browser fetches; `null` means no season.
+   */
+  initialData?: StandingsData | null;
 }
 
 interface ClubListItem {
@@ -72,15 +77,17 @@ function formatGoalDifference(value: number) {
   return value > 0 ? `+${value}` : String(value);
 }
 
-export function StandingsPage({ apiUrl }: StandingsPageProps) {
+export function StandingsPage({ apiUrl, initialData }: StandingsPageProps) {
   const { initialized, user } = useAuth();
-  const [data, setData] = useState<StandingsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const serverRendered = initialData !== undefined;
+  const [data, setData] = useState<StandingsData | null>(initialData ?? null);
+  const [loading, setLoading] = useState(!serverRendered);
+  const [initialLoading, setInitialLoading] = useState(!serverRendered);
   const [loadFailed, setLoadFailed] = useState(false);
   const [favoriteClubSlug, setFavoriteClubSlug] = useState<string | null>(null);
 
   useEffect(() => {
+    if (serverRendered) return;
     let active = true;
 
     async function loadStandings() {
@@ -117,7 +124,7 @@ export function StandingsPage({ apiUrl }: StandingsPageProps) {
     return () => {
       active = false;
     };
-  }, [apiUrl]);
+  }, [apiUrl, serverRendered]);
 
   const favoriteClubId = initialized && user?.fanPreference === 'CLUB' ? user.favoriteClubId : null;
 
