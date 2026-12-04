@@ -21,7 +21,9 @@ import type { AuthenticatedRequest } from '../auth/auth.types';
 import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { StandingManagementService } from './standing-management.service';
+import { InvalidatesReadCache } from '../../infrastructure/cache/read-cache.interceptor';
 
+@InvalidatesReadCache('sport')
 @Controller('standings')
 export class StandingManagementController {
   constructor(private readonly service: StandingManagementService) {}

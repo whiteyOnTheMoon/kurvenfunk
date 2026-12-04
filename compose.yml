@@ -132,6 +132,7 @@ services:
       STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY}
       STORAGE_FORCE_PATH_STYLE: ${STORAGE_FORCE_PATH_STYLE:-true}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      READ_CACHE_ENABLED: ${READ_CACHE_ENABLED:-true}
       # Phase 24: search-only key, derived by configure-search-key.sh.
       MEILI_URL: http://meilisearch:7700
       MEILI_SEARCH_KEY: ${MEILI_SEARCH_KEY:-}

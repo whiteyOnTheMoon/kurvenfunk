@@ -12,7 +12,12 @@ import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { ClubsService } from './clubs.service';
 import { ClubOverviewService } from './club-overview.service';
+import {
+  InvalidatesReadCache,
+  ReadCached,
+} from '../../infrastructure/cache/read-cache.interceptor';
 
+@InvalidatesReadCache('sport')
 @Controller('clubs')
 export class ClubsController {
   constructor(
@@ -21,6 +26,7 @@ export class ClubsController {
   ) {}
 
   @Get()
+  @ReadCached('sport', 300)
   findActive() {
     return this.clubsService.findActive();
   }
@@ -32,11 +38,13 @@ export class ClubsController {
   }
 
   @Get(':slug/overview')
+  @ReadCached('sport', 30)
   findOverview(@Param('slug') slug: string) {
     return this.clubOverview.findBySlug(slug);
   }
 
   @Get(':slug')
+  @ReadCached('sport', 300)
   findActiveBySlug(@Param('slug') slug: string) {
     return this.clubsService.findActiveBySlug(slug);
   }

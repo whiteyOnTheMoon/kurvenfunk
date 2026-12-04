@@ -11,7 +11,9 @@ import type { AuthenticatedRequest } from '../auth/auth.types';
 import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { StandingCalculationService } from './standing-calculation.service';
+import { InvalidatesReadCache } from '../../infrastructure/cache/read-cache.interceptor';
 
+@InvalidatesReadCache('sport')
 @Controller('standings/admin/season')
 export class StandingCalculationController {
   constructor(private readonly calculation: StandingCalculationService) {}

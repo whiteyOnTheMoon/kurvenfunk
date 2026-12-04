@@ -152,6 +152,9 @@ async function run() {
       STORAGE_ACCESS_KEY: env.MINIO_ROOT_USER,
       STORAGE_SECRET_KEY: env.MINIO_ROOT_PASSWORD,
       SWAGGER_ENABLED: 'false',
+      // Suites seed sport data straight into PostgreSQL; a shared read cache
+      // would serve stale lists across suites. phase27-read-cache enables it.
+      READ_CACHE_ENABLED: 'false',
     });
     setupStep = 'generate Prisma client';
     command(['--filter', '@kurvenfunk/database', 'generate']);

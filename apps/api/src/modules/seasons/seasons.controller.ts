@@ -11,22 +11,30 @@ import type { AuthenticatedRequest } from '../auth/auth.types';
 import { PERMISSIONS } from '../permissions/permissions.constants';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
 import { SeasonsService } from './seasons.service';
+import {
+  InvalidatesReadCache,
+  ReadCached,
+} from '../../infrastructure/cache/read-cache.interceptor';
 
+@InvalidatesReadCache('sport')
 @Controller('seasons')
 export class SeasonsController {
   constructor(private readonly seasonsService: SeasonsService) {}
 
   @Get('competition/:competitionSlug')
+  @ReadCached('sport', 300)
   findByCompetition(@Param('competitionSlug') competitionSlug: string) {
     return this.seasonsService.findByCompetition(competitionSlug);
   }
 
   @Get('competition/:competitionSlug/current')
+  @ReadCached('sport', 300)
   findCurrent(@Param('competitionSlug') competitionSlug: string) {
     return this.seasonsService.findCurrent(competitionSlug);
   }
 
   @Get('competition/:competitionSlug/:seasonSlug')
+  @ReadCached('sport', 300)
   findBySlug(
     @Param('competitionSlug') competitionSlug: string,
     @Param('seasonSlug') seasonSlug: string,

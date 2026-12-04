@@ -89,7 +89,12 @@ describe('AuthGuard', () => {
         kurvenfunkFavoriteClubId: string | null;
         kurvenfunkOnboardingCompleted: boolean;
         kurvenfunkRoles: (
-          'USER' | 'TRUSTED_USER' | 'MODERATOR' | 'EDITOR' | 'ADMIN' | 'SUPERADMIN'
+          | 'USER'
+          | 'TRUSTED_USER'
+          | 'MODERATOR'
+          | 'EDITOR'
+          | 'ADMIN'
+          | 'SUPERADMIN'
         )[];
       };
     };
