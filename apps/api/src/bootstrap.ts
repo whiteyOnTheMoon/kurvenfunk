@@ -6,10 +6,22 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 
+/**
+ * Phase 26.252/253: the API only serves JSON and stored images, never
+ * documents. A deny-all policy keeps a response from ever running script
+ * or being framed, even if it is opened directly in a browser. Swagger UI
+ * (off in production) needs its own scripts and is left out.
+ */
+export const API_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
 export function configureApplication(app: INestApplication): void {
   const configService = app.get(ConfigService);
 
-  app.use((_request: Request, response: Response, next: NextFunction) => {
+  app.use((request: Request, response: Response, next: NextFunction) => {
+    if (!request.path.startsWith('/docs')) {
+      response.setHeader('Content-Security-Policy', API_CONTENT_SECURITY_POLICY);
+    }
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.setHeader('X-Frame-Options', 'DENY');
