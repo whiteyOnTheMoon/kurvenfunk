@@ -79,7 +79,11 @@ async function main() {
       expiresAt: ago(1100),
       sourceCardId: ids.cardExpired1y,
     });
-    await sanction('sanctionActiveBan', { type: 'ACCOUNT_BAN', status: 'ACTIVE', startsAt: ago(1500) });
+    await sanction('sanctionActiveBan', {
+      type: 'ACCOUNT_BAN',
+      status: 'ACTIVE',
+      startsAt: ago(1500),
+    });
 
     ids.appealOld = (
       await db.appeal.create({
