@@ -223,23 +223,26 @@ export class CommentsService {
               ${searchAfter?.id ?? null}::uuid AS cursor_id
           ),
           ranked_roots AS (
+            -- Phase 27.260: per-comment LATERAL sum over the covering
+            -- (commentId, type) index instead of one big join + sort.
             SELECT
               c.id,
               c."createdAt",
-              COALESCE(
+              COALESCE(s.score, 0)::integer AS score
+            FROM "Comment" c
+            CROSS JOIN params p
+            LEFT JOIN LATERAL (
+              SELECT
                 SUM(
                   CASE
                     WHEN r.type = 'UPVOTE' THEN 1
                     WHEN r.type = 'DOWNVOTE' THEN -1
                     ELSE 0
                   END
-                ),
-                0
-              )::integer AS score
-            FROM "Comment" c
-            CROSS JOIN params p
-            LEFT JOIN "Reaction" r
-              ON r."commentId" = c.id
+                ) AS score
+              FROM "Reaction" r
+              WHERE r."commentId" = c.id
+            ) s ON true
             WHERE
               c."articleId" = p.article_id
               AND c."parentId" IS NULL
@@ -253,7 +256,6 @@ export class CommentsService {
                   AND c."deletedAt" IS NOT NULL
                 )
               )
-            GROUP BY c.id
           )
           SELECT
             r.id,
