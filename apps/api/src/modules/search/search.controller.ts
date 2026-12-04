@@ -7,6 +7,7 @@ import { Controller, Get, Header, Query } from '@nestjs/common';
 import { z } from 'zod';
 
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { IpLimited } from '../bans/ip-limited.decorator';
 import { SearchService } from './search.service';
 
 export const searchQuerySchema = z
@@ -26,6 +27,7 @@ export class SearchController {
   constructor(private readonly search: SearchService) {}
 
   @Get()
+  @IpLimited('search')
   @Header('Cache-Control', 'public, max-age=30')
   find(
     @Query(new ZodValidationPipe(searchQuerySchema)) query: SearchQueryInput,

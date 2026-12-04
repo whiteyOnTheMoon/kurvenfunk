@@ -133,7 +133,7 @@ describe('Task 182 – API IP rate limits', () => {
   });
 
   it('has documented per-minute thresholds and is off by default', async () => {
-    expect(IP_RATE_LIMITS).toEqual({ comments: 30, forum: 30, reports: 10 });
+    expect(IP_RATE_LIMITS).toEqual({ comments: 30, forum: 30, reports: 10, search: 60 });
     const { guard, ip } = setup(false);
     try {
       await expect(guard.canActivate(context('POST', 'comments'))).resolves.toBe(true);
@@ -244,6 +244,30 @@ describe('Task 182 – API IP rate limits', () => {
       redisEval.mockRejectedValue(new Error('Redis unavailable'));
       await expect(guard.canActivate(context('GET', 'comments'))).resolves.toBe(true);
       expect(redisEval).not.toHaveBeenCalled();
+    } finally {
+      guard.onModuleDestroy();
+    }
+  });
+
+  it.each(['GET', 'HEAD'])('257: limits %s on the search route', async (method) => {
+    const { guard } = setup();
+    try {
+      await expect(guard.canActivate(context(method, 'search'))).resolves.toBe(true);
+      expect(redisEval).toHaveBeenCalledTimes(1);
+      expect((redisEval.mock.calls[0] as unknown[] | undefined)?.[2]).toContain(':search:');
+    } finally {
+      guard.onModuleDestroy();
+    }
+  });
+
+  it('257: returns 429 above 60 searches per minute', async () => {
+    const { guard } = setup();
+    try {
+      redisEval.mockResolvedValueOnce(60).mockResolvedValueOnce(61);
+      await expect(guard.canActivate(context('GET', 'search'))).resolves.toBe(true);
+      await expect(guard.canActivate(context('GET', 'search'))).rejects.toMatchObject({
+        status: 429,
+      });
     } finally {
       guard.onModuleDestroy();
     }

@@ -18,6 +18,24 @@ export interface ComponentStatus {
   detail?: string;
 }
 
+/** Phase 27.261: same threshold as log_min_duration_statement in compose.yml. */
+export const SLOW_QUERY_THRESHOLD_MS = 500;
+
+export interface SlowQuery {
+  /** Normalized statement from pg_stat_statements: constants are $n placeholders. */
+  query: string;
+  calls: number;
+  meanMs: number;
+  maxMs: number;
+  totalMs: number;
+}
+
+export interface SlowQueryReport {
+  available: boolean;
+  thresholdMs: number;
+  items: SlowQuery[];
+}
+
 async function timed<T>(
   check: () => Promise<T>,
 ): Promise<{ ok: true; value: T; ms: number } | { ok: false; ms: number }> {
@@ -145,13 +163,39 @@ export class SystemStatusService implements OnModuleDestroy {
     return Object.fromEntries(entries);
   }
 
+  /**
+   * Phase 27.261: the ten statements with the highest mean execution time of
+   * this database. Empty (available: false) when pg_stat_statements is not
+   * preloaded, e.g. in CI service containers.
+   */
+  private async slowQueries(): Promise<SlowQueryReport> {
+    const result = await timed(() =>
+      this.database.$queryRawUnsafe<SlowQuery[]>(
+        `SELECT left(regexp_replace(query, '\\s+', ' ', 'g'), 300) AS query,
+                calls::float8 AS calls,
+                round(mean_exec_time::numeric, 1)::float8 AS "meanMs",
+                round(max_exec_time::numeric, 1)::float8 AS "maxMs",
+                round(total_exec_time::numeric, 1)::float8 AS "totalMs"
+           FROM pg_stat_statements
+          WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
+            AND query NOT ILIKE '%pg_stat_statements%'
+          ORDER BY mean_exec_time DESC
+          LIMIT 10`,
+      ),
+    );
+    return result.ok
+      ? { available: true, thresholdMs: SLOW_QUERY_THRESHOLD_MS, items: result.value }
+      : { available: false, thresholdMs: SLOW_QUERY_THRESHOLD_MS, items: [] };
+  }
+
   async status(now = new Date()) {
-    const [postgres, redis, keycloak, meilisearch, queues] = await Promise.all([
+    const [postgres, redis, keycloak, meilisearch, queues, slowQueries] = await Promise.all([
       this.postgres(),
       this.redisStatus(),
       this.keycloak(),
       this.meilisearch(),
       this.queues(),
+      this.slowQueries(),
     ]);
     const components = { postgres, redis, keycloak, meilisearch };
     const states = Object.values(components).map((component) => component.state);
@@ -160,6 +204,6 @@ export class SystemStatusService implements OnModuleDestroy {
       : postgres.state === 'down' || redis.state === 'down' || keycloak.state === 'down'
         ? 'down'
         : 'degraded';
-    return { checkedAt: now, overall, components, queues };
+    return { checkedAt: now, overall, components, queues, slowQueries };
   }
 }
