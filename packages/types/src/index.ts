@@ -41,3 +41,4 @@ export {
   FakeSportsProvider,
   type FakeSportsScenario,
 } from './fake-sports-provider.js';
+export * from './search.js';

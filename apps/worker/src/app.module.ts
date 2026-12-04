@@ -36,6 +36,9 @@ import { SportsImportStore } from './services/sports-import.store';
 import { SportsClubMatchingService } from './services/sports-club-matching.service';
 import { SportsMatchMatchingService } from './services/sports-match-matching.service';
 import { ScheduledPublishingService } from './services/scheduled-publishing.service';
+import { SearchIndexProcessor } from './search/search-index.processor';
+import { SearchIndexSchedulerService } from './search/search-index-scheduler.service';
+import { SearchIndexService } from './search/search-index.service';
 
 @Module({
   imports: [
@@ -110,6 +113,9 @@ import { ScheduledPublishingService } from './services/scheduled-publishing.serv
     notificationEmailDeliveryProvider,
     ScheduledPublishingProcessor,
     ScheduledPublishingJobService,
+    SearchIndexService,
+    SearchIndexProcessor,
+    SearchIndexSchedulerService,
     TestProcessor,
     TestJobService,
   ],
