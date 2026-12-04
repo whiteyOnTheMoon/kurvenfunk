@@ -26,6 +26,7 @@ import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { PersonalizationModule } from './modules/personalization/personalization.module';
 import { PermissionsModule } from './modules/permissions/permissions.module';
 import { PostsModule } from './modules/posts/posts.module';
+import { PrivacyModule } from './modules/privacy/privacy.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
 import { ProvidersModule } from './modules/providers/providers.module';
 import { ReactionsModule } from './modules/reactions/reactions.module';
@@ -70,6 +71,7 @@ import { UsersModule } from './modules/users/users.module';
     PermissionsModule,
     UsersModule,
     ProfilesModule,
+    PrivacyModule,
     OnboardingModule,
     PersonalizationModule,
 
