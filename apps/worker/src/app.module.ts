@@ -36,6 +36,11 @@ import { SportsImportStore } from './services/sports-import.store';
 import { SportsClubMatchingService } from './services/sports-club-matching.service';
 import { SportsMatchMatchingService } from './services/sports-match-matching.service';
 import { ScheduledPublishingService } from './services/scheduled-publishing.service';
+import {
+  PrivacyRetentionProcessor,
+  PrivacyRetentionScheduler,
+} from './privacy/privacy-retention.processor';
+import { PrivacyRetentionService } from './privacy/privacy-retention.service';
 import { SearchIndexProcessor } from './search/search-index.processor';
 import { SearchIndexSchedulerService } from './search/search-index-scheduler.service';
 import { SearchIndexService } from './search/search-index.service';
@@ -116,6 +121,9 @@ import { SearchIndexService } from './search/search-index.service';
     SearchIndexService,
     SearchIndexProcessor,
     SearchIndexSchedulerService,
+    PrivacyRetentionService,
+    PrivacyRetentionProcessor,
+    PrivacyRetentionScheduler,
     TestProcessor,
     TestJobService,
   ],

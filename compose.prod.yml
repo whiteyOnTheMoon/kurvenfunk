@@ -2,6 +2,11 @@ name: kurvenfunk-prod
 
 services:
   cloudflared:
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '5'
     image: cloudflare/cloudflared:2026.11.1
     command:
       - tunnel

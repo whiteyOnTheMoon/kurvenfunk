@@ -1,0 +1,71 @@
+# Datenschutz: Klassifizierung, Minimierung und Aufbewahrung (Phase 26, 246–249)
+
+Stand: 2026-12-04. Die Fristen hat der Betreiber am 2026-12-03 als Standard
+festgelegt. Die rechtliche Prüfung (DSGVO, österreichisches Recht) durch den
+Betreiber steht noch aus. Wer Fristen ändert, passt dieses Dokument und
+`apps/worker/src/privacy/retention-policy.ts` gemeinsam an.
+
+## 246 – Datenklassifizierung
+
+| Klasse | Daten | Ort | Zugriff |
+|---|---|---|---|
+| **Öffentlich** | Veröffentlichte Artikel, Vereine, Spiele, Tabellen, öffentliche Forenthemen und Kommentare, Nicknames | PostgreSQL, Meilisearch (nur Teilfelder) | alle |
+| **Konto (personenbezogen)** | E-Mail, Passwort-Hash, Login-Verknüpfungen (Google), Sitzungen | **nur Keycloak** | Betroffene; Admin lesend über view-users-Client |
+| **Profil (personenbezogen)** | Nickname, Anzeigename, Bio, Avatar, Fan-Typ, Lieblingsverein, Rollen, Status | PostgreSQL (`User`, `Profile`, `UserRoleAssignment`) | Betroffene; Admin |
+| **Nutzungsdaten** | Abos, Lesestände, Reaktionen/Votes, Benachrichtigungen und Einstellungen | PostgreSQL | Betroffene |
+| **Moderation (sensibel)** | Meldungen, Karten, Sanktionen, Einsprüche, interne Notizen | PostgreSQL | Moderation/Admin; Betroffene sehen eigene Karten und Sanktionen ohne interne Notizen |
+| **Sicherheit (sensibel)** | IP-Hashes (HMAC, versionierter Schlüssel) in `IPBlock`, Rate-Limit-Zähler, Audit-Log | PostgreSQL, Redis | SUPERADMIN (IP); Admin (Audit ohne Freitext/Metadaten) |
+| **Betrieb** | Container-Logs (strukturiert, ohne Secrets, ohne Roh-IPs), Backups | VPS | Betreiber |
+
+## 247 – Datenminimierung (Ist-Stand)
+
+- **Keine E-Mail-Adressen in Kurvenfunk.** Benachrichtigungs-Mails und die
+  Admin-Benutzersuche lesen die verifizierte Adresse live aus Keycloak
+  (Client mit ausschließlich `view-users`).
+- **Keine Roh-IP-Adressen.** IPs werden nur als HMAC mit versioniertem
+  Schlüssel gespeichert und nur dort, wo sie für Sperren nötig sind (`IPBlock`).
+  Rate-Limit-Schlüssel in Redis laufen nach höchstens 30 Minuten ab.
+- **Suchindex nur mit öffentlichen Feldern:** keine Artikeltexte, Autoren oder
+  User-IDs, keine Forenbeiträge.
+- **Audit-Viewer und Moderationsverlauf** geben weder Freitext noch Metadaten
+  noch Netzwerkdaten aus.
+- **Container-Logs** werden rotiert (`json-file`, 5 × 10 MB je Dienst). Damit
+  bleiben Betriebsdaten begrenzt und alte Logs verschwinden automatisch.
+- Pflichtangaben bei der Registrierung beschränken sich auf das, was Keycloak
+  für den Login braucht. Profilfelder sind freiwillig.
+
+## 248 – Aufbewahrung IP-bezogener Daten
+
+| Was | Zweck | Frist | Umsetzung |
+|---|---|---|---|
+| IP-Hash einer beendeten IP-Sperre | Wiederholungstäter erkennen, Sperre durchsetzen | **30 Tage nach Ende** (Deaktivierung oder Ablauf) | Hash und interne Notiz werden mit `PURGED` überschrieben |
+| Datensatz der beendeten IP-Sperre (ohne Hash) | Nachvollziehbarkeit | 2 Jahre nach Ende | wird gelöscht |
+| Aktive IP-Sperre | Schutz der Plattform | solange aktiv | unverändert |
+| Rate-Limit-Zähler, Eskalationsfenster (Redis) | Missbrauchsschutz | ≤ 30 Minuten | Redis-TTL |
+
+## 249 – Aufbewahrung von Moderationsdaten
+
+| Was | Frist | Umsetzung |
+|---|---|---|
+| Beendete Karten (abgelaufen oder widerrufen) | **2 Jahre nach Ende** | gelöscht samt zugehöriger Einsprüche |
+| Beendete Sanktionen | **2 Jahre nach Ende** | gelöscht samt zugehöriger Einsprüche |
+| Aktive Karten und Sanktionen (z. B. dauerhafte Sperre) | solange aktiv | unverändert, unabhängig vom Alter |
+| Audit-Log | **3 Jahre** ab Ereignis | gelöscht; Verweise auf gelöschte Karten werden vorher automatisch geleert |
+
+Der Worker führt das täglich um **03:20 Uhr (Europe/Vienna)** über die
+`cleanup`-Queue aus (`PrivacyRetentionService`). Pro Lauf ist die Arbeit
+begrenzt; was übrig bleibt, erledigt der nächste Lauf. Ein Lauf ist idempotent.
+Der Abnahmetest `apps/worker/test/phase26-retention.e2e.cjs` läuft in der CI
+gegen echtes PostgreSQL.
+
+## Offene Punkte (Vorschläge, noch nicht umgesetzt)
+
+- **Benachrichtigungen:** Vorschlag: gelesene Benachrichtigungen nach
+  12 Monaten löschen. Bisher gibt es dafür keine Frist.
+- **Meldungen (`ModerationReport`)** ohne Karte oder Sanktion: Vorschlag:
+  2 Jahre nach Abschluss.
+- **Backups:** `infrastructure/scripts/backup/rotation.sh` behält
+  standardmäßig 7 tägliche, 4 wöchentliche und 6 monatliche Sicherungen.
+  Gelöschte Daten können also bis zu **rund 6 Monate** in Backups
+  weiterbestehen. Das sollte in der Datenschutzerklärung stehen.
+- Datenexport (250) und Accountlöschung (251) folgen in eigenen PRs.
