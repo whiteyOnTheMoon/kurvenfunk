@@ -9,6 +9,7 @@ import { SettingsLoadingState } from '../loading/loading-states';
 import { FanPreferenceSettings } from '../profile/fan-preference-settings';
 import styles from './user-settings-page.module.css';
 import { NotificationPreferences } from '../notifications/notification-preferences';
+import { DataExportPanel } from './data-export-panel';
 
 interface UserSettingsPageProps {
   apiUrl: string;
@@ -341,16 +342,11 @@ export function UserSettingsPage({ apiUrl }: UserSettingsPageProps) {
                   <div>
                     <span className={styles.eyebrow}>Deine Daten</span>
                     <h2>Datenschutz</h2>
-                    <p>Hier werden später Datenexport und Accountlöschung verwaltet.</p>
+                    <p>Exportiere deine Daten oder verwalte deinen Account.</p>
                   </div>
-                  <Badge>Geplant</Badge>
                 </div>
 
-                <Alert variant="info">
-                  Datenexport und Accountlöschung werden in der späteren Datenschutz-Phase
-                  vollständig umgesetzt. Bis dahin werden hier keine nicht funktionierenden Aktionen
-                  angeboten.
-                </Alert>
+                <DataExportPanel apiUrl={apiUrl} />
               </section>
             ) : null}
 

@@ -58,6 +58,31 @@ begrenzt; was übrig bleibt, erledigt der nächste Lauf. Ein Lauf ist idempotent
 Der Abnahmetest `apps/worker/test/phase26-retention.e2e.cjs` läuft in der CI
 gegen echtes PostgreSQL.
 
+## 250 – Datenexport (Auskunft nach Art. 15/20 DSGVO)
+
+- `GET /api/v1/privacy/me/export` liefert für den angemeldeten Account eine JSON-Datei
+  (`format: kurvenfunk-data-export`, `version: 1`). Der Button dafür liegt unter
+  Einstellungen → Datenschutz.
+- Inhalt:
+  - Account: ID, E-Mail aus dem Token, Nickname, Status, Rollen, Fan-Präferenz
+  - Profil
+  - Benachrichtigungseinstellungen und -verlauf
+  - Kommentare, Forenthemen und -beiträge, Artikel, Reaktionen
+  - Forum-Abos
+  - Eigene Meldungen, erhaltene Karten und Sanktionen (Grund und Nachricht an den Nutzer), eigene Einsprüche
+- Nicht enthalten, weil es Dritte oder die Plattform schützt:
+  - interne Moderationsnotizen
+  - Identität von Moderatoren und Meldenden
+  - IP-Daten
+  - Audit-Log
+  - Keycloak-Subject
+- Begrenzung:
+  - höchstens 10 000 Einträge pro Sammlung, mit `truncated`-Kennzeichen
+  - ein Export pro Account alle 5 Minuten (Redis, schlägt geschlossen fehl)
+  - `Cache-Control: no-store`
+- Gesperrte Accounts (BANNED) haben keinen API-Zugang. Ihre Auskunft läuft über den Kontakt
+  oder Support und wird manuell mit demselben Export erstellt.
+
 ## Offene Punkte (Vorschläge, noch nicht umgesetzt)
 
 - **Benachrichtigungen:** Vorschlag: gelesene Benachrichtigungen nach
