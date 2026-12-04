@@ -54,6 +54,11 @@ services:
       KC_HEALTH_ENABLED: 'true'
 
   meilisearch:
+    environment:
+      # 292: production mode requires the master key on every request (>= 16
+      # bytes; prod-env.mjs checks 32) and disables the search preview UI.
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: 'true'
     ports:
       - '127.0.0.1:3104:7700'
     volumes:
