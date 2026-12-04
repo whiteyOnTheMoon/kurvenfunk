@@ -309,7 +309,7 @@ export function ClubThreadDetail({
                     </strong>
                     {!post.deleted ? (
                       <span>
-                        {post.author?.nickname ?? 'Mitglied'}
+                        {post.author?.nickname ?? 'Gelöschter Benutzer'}
                         {' · '}
                         <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
                       </span>

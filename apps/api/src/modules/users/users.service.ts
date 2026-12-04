@@ -1,5 +1,7 @@
-import { type DatabaseClient } from '@kurvenfunk/database';
-import { Injectable } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+
+import { type DatabaseClient, type Prisma } from '@kurvenfunk/database';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { apiDatabase } from '../../infrastructure/database/api-database';
 
 export interface SyncedUser {
@@ -12,36 +14,63 @@ export interface SyncedUser {
   roles: ('USER' | 'TRUSTED_USER' | 'MODERATOR' | 'EDITOR' | 'ADMIN' | 'SUPERADMIN')[];
 }
 
+/**
+ * Phase 26.251: the tombstone of a deleted account keeps only a one-way
+ * marker of its former Keycloak subject. It blocks re-provisioning from a
+ * still valid access token, without keeping the subject itself.
+ */
+export function deletedSubjectMarker(keycloakSubject: string): string {
+  return 'deleted:' + createHash('sha256').update(keycloakSubject).digest('hex');
+}
+
+function syncedUserSelect() {
+  return {
+    id: true,
+    keycloakSubject: true,
+    status: true,
+    fanPreference: true,
+    favoriteClubId: true,
+    onboardingCompleted: true,
+    roleAssignments: {
+      where: {
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      select: {
+        role: true,
+      },
+    },
+  } satisfies Prisma.UserSelect;
+}
+
 @Injectable()
 export class UsersService {
   private readonly database: DatabaseClient = apiDatabase();
 
   async syncKeycloakUser(keycloakSubject: string): Promise<SyncedUser> {
-    const user = await this.database.user.upsert({
-      where: {
-        keycloakSubject,
-      },
-      update: {},
-      create: {
-        keycloakSubject,
-      },
-      select: {
-        id: true,
-        keycloakSubject: true,
-        status: true,
-        fanPreference: true,
-        favoriteClubId: true,
-        onboardingCompleted: true,
-        roleAssignments: {
-          where: {
-            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-          },
-          select: {
-            role: true,
-          },
-        },
-      },
+    let user = await this.database.user.findUnique({
+      where: { keycloakSubject },
+      select: syncedUserSelect(),
     });
+
+    if (!user) {
+      const tombstone = await this.database.user.findUnique({
+        where: { keycloakSubject: deletedSubjectMarker(keycloakSubject) },
+        select: { id: true },
+      });
+      if (tombstone) {
+        throw new UnauthorizedException({
+          code: 'ACCOUNT_DELETED',
+          message: 'This account has been deleted',
+        });
+      }
+
+      user = await this.database.user.upsert({
+        where: { keycloakSubject },
+        update: {},
+        create: { keycloakSubject },
+        select: syncedUserSelect(),
+      });
+    }
 
     return {
       id: user.id,

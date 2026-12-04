@@ -168,7 +168,7 @@ export function ClubForumThreads({
               </Link>
             </strong>
             <span>
-              {thread.author.nickname ?? 'Mitglied'}
+              {thread.author.nickname ?? 'Gelöschter Benutzer'}
               {' · '}
               {thread.postCount} {thread.postCount === 1 ? 'Beitrag' : 'Beiträge'}
               {thread.pinnedAt ? ' · Angepinnt' : null}

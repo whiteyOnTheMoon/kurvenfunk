@@ -83,6 +83,31 @@ gegen echtes PostgreSQL.
 - Gesperrte Accounts (BANNED) haben keinen API-Zugang. Ihre Auskunft läuft über den Kontakt
   oder Support und wird manuell mit demselben Export erstellt.
 
+## 251 – Accountlöschung
+
+- `POST /api/v1/privacy/me/deletion` mit `{ "confirmation": "<Nickname>" }`. Accounts ohne Nickname bestätigen
+  mit `LÖSCHEN`. Der Button liegt unter Einstellungen → Datenschutz.
+- Ablauf in einer Datenbanktransaktion:
+  1. Der User-Datensatz wird zum anonymen Platzhalter: Nickname, Lieblingsverein und Fan-Präferenz werden entfernt,
+     `deletedAt` wird gesetzt, und das Keycloak-Subject wird durch `deleted:<sha256(subject)>` ersetzt.
+  2. Profil, Rollen, Reaktionen, Forum-Abos, Lesestände, Benachrichtigungen (samt Outbox) und
+     Benachrichtigungseinstellungen werden gelöscht.
+  3. Ein Audit-Eintrag `ACCOUNT_DELETED` wird ohne Grund und ohne Metadaten geschrieben.
+  4. Zuletzt löscht der Keycloak-Dienstaccount (`manage-users`, derselbe wie für den Session-Widerruf)
+     die Identität, womit auch alle Sessions enden. Lehnt Keycloak ab, wird alles zurückgerollt (503).
+- Bleibt erhalten, angezeigt als „Gelöschter Benutzer“:
+  - Kommentare, Forenthemen und -beiträge
+  - eigene Meldungen und Einsprüche
+  - erhaltene Karten und Sanktionen; diese löscht der Aufbewahrungs-Job nach Ablauf der Fristen
+- Ein noch gültiges Access-Token kann den Account nicht neu anlegen: Die Nutzer-Synchronisierung erkennt den
+  Platzhalter am Hash und antwortet mit 401 `ACCOUNT_DELETED`. Eine neue Registrierung bei Keycloak erhält ein
+  neues Subject und damit einen neuen, leeren Account.
+- Accounts mit Team-Rolle (Moderation, Redaktion, Administration) können sich nicht selbst löschen (409), damit
+  kein Teamzugang versehentlich verschwindet. Die Rolle wird zuerst entzogen.
+- Gesperrte Accounts haben keinen API-Zugang. Ihre Löschung läuft über den Support.
+- Voraussetzung pro Umgebung: Der Session-Revoker-Client ist eingerichtet
+  (`infrastructure/scripts/keycloak/configure-session-revoker.sh`). Ohne ihn antwortet die Löschung mit 503.
+
 ## Offene Punkte (Vorschläge, noch nicht umgesetzt)
 
 - **Benachrichtigungen:** Vorschlag: gelesene Benachrichtigungen nach
