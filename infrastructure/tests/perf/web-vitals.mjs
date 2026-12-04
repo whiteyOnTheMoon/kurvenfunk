@@ -84,9 +84,10 @@ const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.l
 
 /**
  * Starts the standalone web server, measures the pages and returns the
- * result rows; `ok` is false for a page over any budget.
+ * result rows; `ok` is false for a page over any budget. `after` runs with
+ * the same browser and server before both are stopped.
  */
-export async function runWebVitals({ root, apiUrl, pages }) {
+export async function runWebVitals({ root, apiUrl, pages, after }) {
   const standalone = join(root, 'apps/web/.next/standalone/apps/web');
   if (!existsSync(join(standalone, 'server.js'))) throw new Error('WEB_STANDALONE_BUILD_MISSING');
   // Same layout as the web Dockerfile: static assets next to server.js.
@@ -105,6 +106,8 @@ export async function runWebVitals({ root, apiUrl, pages }) {
       WEB_URL: `http://127.0.0.1:${WEB_PORT}`,
       API_URL: apiUrl,
       AUTH_URL: 'http://127.0.0.1:38999',
+      // Production indexing policy, so robots.txt and the sitemap can be checked.
+      SEO_INDEXING: 'true',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -142,9 +145,13 @@ export async function runWebVitals({ root, apiUrl, pages }) {
         row.jsKb <= WEB_BUDGETS.jsKb;
       results.push(row);
     }
+    // Further checks on the same server and browser (web-quality.mjs).
+    if (after) await after({ browser, base });
   } finally {
     await browser.close();
-    web.kill();
+    // Next ignores SIGTERM while connections linger; a stale server would
+    // answer the next run on the same port.
+    web.kill('SIGKILL');
   }
   if (results.some((r) => r.status >= 500)) console.log(log.slice(-3000));
   return results;

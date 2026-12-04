@@ -35,7 +35,7 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
 
 export function StartpageLoadingState() {
   return (
-    <main className={styles.startpage} aria-busy="true" aria-label="Startseite wird geladen">
+    <div className={styles.startpage} aria-busy="true" aria-label="Startseite wird geladen">
       <section className={styles.startpageHero}>
         <div className={styles.heroText}>
           <Skeleton className={styles.eyebrow} />
@@ -65,13 +65,13 @@ export function StartpageLoadingState() {
         <Skeleton className={styles.sectionTitle} />
         <CardGridSkeleton count={3} />
       </section>
-    </main>
+    </div>
   );
 }
 
 export function ArticleLoadingState() {
   return (
-    <main className={styles.articlePage} aria-busy="true" aria-label="Artikel wird geladen">
+    <div className={styles.articlePage} aria-busy="true" aria-label="Artikel wird geladen">
       <Skeleton className={styles.breadcrumb} />
 
       <header className={styles.articleHeader}>
@@ -106,13 +106,13 @@ export function ArticleLoadingState() {
           <Skeleton className={styles.sidebarCardSmall} />
         </aside>
       </div>
-    </main>
+    </div>
   );
 }
 
 export function DetailLoadingState({ kind }: { kind: 'club' | 'match' }) {
   return (
-    <main className={styles.detailPage} aria-busy="true" aria-label="Inhalt wird geladen">
+    <div className={styles.detailPage} aria-busy="true" aria-label="Inhalt wird geladen">
       <section className={kind === 'club' ? styles.clubHero : styles.matchHero}>
         {kind === 'club' ? (
           <>
@@ -152,13 +152,13 @@ export function DetailLoadingState({ kind }: { kind: 'club' | 'match' }) {
         <Skeleton className={styles.sectionTitle} />
         <CardGridSkeleton count={3} />
       </section>
-    </main>
+    </div>
   );
 }
 
 export function ListPageLoadingState({ rows = 6 }: { rows?: number }) {
   return (
-    <main className={styles.listPage} aria-busy="true" aria-label="Inhalte werden geladen">
+    <div className={styles.listPage} aria-busy="true" aria-label="Inhalte werden geladen">
       <PageHeaderSkeleton />
 
       <Skeleton className={styles.tabs} />
@@ -184,13 +184,13 @@ export function ListPageLoadingState({ rows = 6 }: { rows?: number }) {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 
 export function ProfileLoadingState() {
   return (
-    <main className={styles.profilePage} aria-busy="true" aria-label="Profil wird geladen">
+    <div className={styles.profilePage} aria-busy="true" aria-label="Profil wird geladen">
       <section className={styles.profileHero}>
         <Skeleton className={styles.profileAvatar} />
 
@@ -214,17 +214,13 @@ export function ProfileLoadingState() {
           <Skeleton className={styles.profileSideCard} />
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
 export function SettingsLoadingState() {
   return (
-    <main
-      className={styles.settingsPage}
-      aria-busy="true"
-      aria-label="Einstellungen werden geladen"
-    >
+    <div className={styles.settingsPage} aria-busy="true" aria-label="Einstellungen werden geladen">
       <PageHeaderSkeleton />
 
       <div className={styles.settingsLayout}>
@@ -246,6 +242,6 @@ export function SettingsLoadingState() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

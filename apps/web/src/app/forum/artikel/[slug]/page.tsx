@@ -11,7 +11,7 @@ import { env } from '../../../../lib/env';
 import styles from '../../../../features/forum/article-discussion-directory.module.css';
 
 export const metadata: Metadata = {
-  title: 'Artikeldiskussionen | Kurvenfunk',
+  title: 'Artikeldiskussionen',
   // The article is the canonical editorial URL; do not create duplicate SEO pages.
   robots: { index: false, follow: true },
 };
@@ -39,7 +39,7 @@ export default async function ForumArticleDiscussionPage({
   if (!article) notFound();
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <Link href="/forum/artikel" className={styles.backLink}>
           Alle Artikel-Diskussionen
@@ -55,6 +55,6 @@ export default async function ForumArticleDiscussionPage({
         initialCommentCount={article._count.comments}
         inForum
       />
-    </main>
+    </div>
   );
 }

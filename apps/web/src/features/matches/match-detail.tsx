@@ -125,14 +125,17 @@ export function MatchDetail({ match }: { match: MatchDetailData }) {
           : 'Kein Spielstand';
 
   return (
-    <main className={styles.page}>
-      <div className={styles.breadcrumbs}>
+    <div className={styles.page}>
+      <nav className={styles.breadcrumbs} aria-label="Brotkrümelnavigation">
         <Link href="/spiele">Spiele</Link>
         <span aria-hidden="true">/</span>
         <span>{competitionName}</span>
-      </div>
+      </nav>
 
-      <section className={styles.scoreboard}>
+      <section className={styles.scoreboard} aria-labelledby="match-title">
+        <h1 id="match-title" className={styles.srOnly}>
+          {match.homeClub.name} – {match.awayClub.name}
+        </h1>
         <div className={styles.matchMeta}>
           <span className={styles.competition}>{match.competition.name}</span>
 
@@ -232,6 +235,6 @@ export function MatchDetail({ match }: { match: MatchDetailData }) {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

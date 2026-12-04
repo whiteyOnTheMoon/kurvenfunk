@@ -268,7 +268,7 @@ export function MatchSchedulePage({ apiUrl }: MatchSchedulePageProps) {
 
   if (!data) {
     return (
-      <main className={styles.page}>
+      <div className={styles.page}>
         <header className={styles.header}>
           <div>
             <span className={styles.eyebrow}>Sportdaten</span>
@@ -298,12 +298,12 @@ export function MatchSchedulePage({ apiUrl }: MatchSchedulePageProps) {
               : 'Für diesen Wettbewerb sind noch keine aktuellen Spiele hinterlegt.'}
           </p>
         </EmptyState>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>
@@ -491,6 +491,6 @@ export function MatchSchedulePage({ apiUrl }: MatchSchedulePageProps) {
           </EmptyState>
         )}
       </section>
-    </main>
+    </div>
   );
 }

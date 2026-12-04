@@ -9,6 +9,13 @@ import {
 import { env } from '../lib/env';
 import { fetchPublicData } from '../lib/server-api';
 import { SESSION_HINT_COOKIE } from '../lib/session-hint';
+import { pageMetadata } from '../lib/seo';
+
+export const metadata = pageMetadata(env.WEB_URL, {
+  path: '/',
+  description:
+    'Aktuelle News, Spiele, Ergebnisse und die Tabelle der österreichischen Bundesliga – und die Fan-Community dazu.',
+});
 
 async function loadNeutralStartpage() {
   const [startpage, schedule, table] = await Promise.all([

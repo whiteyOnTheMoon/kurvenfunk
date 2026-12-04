@@ -167,7 +167,7 @@ export function AppealsClient({ apiUrl }: { apiUrl: string }) {
 
   if (!bearer) {
     return (
-      <main className={styles.page}>
+      <div className={styles.page}>
         <h1>Einsprüche</h1>
         <p>Bitte melde dich an, um eigene Moderationsmaßnahmen anzufechten.</p>
         <p>Auch mit gesperrtem Kurvenfunk-Konto kannst du einen Einspruch einreichen.</p>
@@ -177,12 +177,12 @@ export function AppealsClient({ apiUrl }: { apiUrl: string }) {
         <p>
           <Link href="/">Zur Startseite</Link>
         </p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header>
         <p className={styles.eyebrow}>Persönlicher, geschützter Bereich</p>
         <h1>Meine Einsprüche</h1>
@@ -271,6 +271,6 @@ export function AppealsClient({ apiUrl }: { apiUrl: string }) {
         </ul>
       </section>
       <Link href="/">Zur Startseite</Link>
-    </main>
+    </div>
   );
 }

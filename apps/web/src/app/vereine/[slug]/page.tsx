@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 
+import { JsonLd } from '../../../components/seo/json-ld';
 import { ClubDetail, type ClubOverviewData } from '../../../features/clubs/club-detail';
+import { env } from '../../../lib/env';
+import { absoluteUrl, breadcrumbJsonLd, pageMetadata, sportsTeamJsonLd } from '../../../lib/seo';
 
 interface ClubPageProps {
   params: Promise<{
@@ -13,7 +17,7 @@ interface ClubResponse {
   data: ClubOverviewData;
 }
 
-async function getClubOverview(slug: string): Promise<ClubOverviewData | null> {
+const getClubOverview = cache(async (slug: string): Promise<ClubOverviewData | null> => {
   const apiUrl = process.env.API_URL;
 
   if (!apiUrl) {
@@ -34,19 +38,20 @@ async function getClubOverview(slug: string): Promise<ClubOverviewData | null> {
 
   const payload = (await response.json()) as ClubResponse;
   return payload.data;
-}
+});
 
 export async function generateMetadata({ params }: ClubPageProps): Promise<Metadata> {
   const { slug } = await params;
   const overview = await getClubOverview(slug);
   if (!overview) {
-    return { title: 'Verein nicht gefunden | Kurvenfunk', robots: { index: false } };
+    return { title: 'Verein nicht gefunden', robots: { index: false } };
   }
 
-  return {
-    title: `${overview.club.name} | Kurvenfunk`,
+  return pageMetadata(env.WEB_URL, {
+    title: overview.club.name,
     description: `Aktuelle Vereinsnews, Spiele, Ergebnisse und Tabellenstände für ${overview.club.name}.`,
-  };
+    path: `/vereine/${encodeURIComponent(overview.club.slug)}`,
+  });
 }
 
 export default async function ClubPage({ params }: ClubPageProps) {
@@ -57,5 +62,19 @@ export default async function ClubPage({ params }: ClubPageProps) {
     notFound();
   }
 
-  return <ClubDetail overview={overview} apiUrl={process.env.API_URL!} />;
+  const path = `/vereine/${encodeURIComponent(overview.club.slug)}`;
+  return (
+    <>
+      <JsonLd
+        data={[
+          sportsTeamJsonLd({ name: overview.club.name, url: absoluteUrl(env.WEB_URL, path) }),
+          breadcrumbJsonLd(env.WEB_URL, [
+            { name: 'Start', path: '/' },
+            { name: overview.club.name, path },
+          ]),
+        ]}
+      />
+      <ClubDetail overview={overview} apiUrl={env.API_URL} />
+    </>
+  );
 }

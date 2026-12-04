@@ -28,7 +28,7 @@ export function LoginClient() {
 
   if (error === 'ACCOUNT_BANNED') {
     return (
-      <main>
+      <div>
         <h1>Konto gesperrt</h1>
         <p>
           Dein Kurvenfunk-Konto ist gesperrt. Du kannst dich nicht an Community-Aktionen beteiligen.
@@ -40,33 +40,33 @@ export function LoginClient() {
         <p>
           <Link href="/">Zur Startseite</Link>
         </p>
-      </main>
+      </div>
     );
   }
 
   if (error === 'EMAIL_NOT_VERIFIED') {
     return (
-      <main>
+      <div>
         <h1>Email not verified</h1>
         <p>Please verify your email address before signing in.</p>
-      </main>
+      </div>
     );
   }
 
   if (authenticated && user) {
     return (
-      <main>
+      <div>
         <h1>Anmeldung erfolgreich</h1>
         <p role="status">Du wirst zu deinem Bereich weitergeleitet …</p>
         <p>
           <Link href={destination ?? '/'}>Jetzt weiter</Link>
         </p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main>
+    <div>
       <h1>Login</h1>
       <p>Sign in with your email address and password.</p>
       <button type="button" onClick={() => void login()}>
@@ -75,6 +75,6 @@ export function LoginClient() {
       <button type="button" onClick={() => void loginWithGoogle()}>
         Continue with Google
       </button>
-    </main>
+    </div>
   );
 }

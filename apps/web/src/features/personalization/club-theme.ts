@@ -273,8 +273,10 @@ export function clubThemeToCssProperties(theme: ClubTheme): ClubThemeCssProperti
   const emphasisLight = getThemeEmphasisColor(theme, '#FFFFFF');
   const emphasisDark = getThemeEmphasisColor(theme, '#171A1D');
 
-  const linkLight = getAccessibleThemeTextColor(theme.color1, '#FFFFFF');
-  const linkDark = getAccessibleThemeTextColor(theme.color1, '#171A1D');
+  // 282: links must stay readable on every surface of the scheme, so they are
+  // checked against the least favourable one (surface-muted light/dark).
+  const linkLight = getAccessibleThemeTextColor(theme.color1, '#F3F4F4');
+  const linkDark = getAccessibleThemeTextColor(theme.color1, '#2A2D31');
 
   return {
     '--kf-club-color-1': theme.color1,

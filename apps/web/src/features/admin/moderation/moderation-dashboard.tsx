@@ -190,7 +190,7 @@ export function ModerationDashboard({ apiUrl }: { apiUrl: string }) {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>Community · Phase 20</p>
@@ -375,6 +375,6 @@ export function ModerationDashboard({ apiUrl }: { apiUrl: string }) {
       <section id="kommentarmeldungen" className={styles.queue}>
         <CommentReportQueue apiUrl={apiUrl} embedded />
       </section>
-    </main>
+    </div>
   );
 }

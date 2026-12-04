@@ -272,7 +272,7 @@ export function NewsOverview({ apiUrl, initial }: NewsOverviewProps) {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div>
           <span className={styles.eyebrow}>Kurvenfunk</span>
@@ -364,6 +364,6 @@ export function NewsOverview({ apiUrl, initial }: NewsOverviewProps) {
           ) : null}
         </>
       )}
-    </main>
+    </div>
   );
 }

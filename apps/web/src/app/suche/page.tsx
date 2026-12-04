@@ -4,7 +4,7 @@ import { SearchPage } from '../../features/search/search-page';
 import { env } from '../../lib/env';
 
 export const metadata: Metadata = {
-  title: 'Suche | Kurvenfunk',
+  title: 'Suche',
   // Result pages are thin duplicates of the linked content.
   robots: { index: false, follow: true },
 };

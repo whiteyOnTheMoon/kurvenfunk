@@ -15,6 +15,7 @@ on:
       - 'apps/api/src/modules/notifications/**'
       - 'apps/api/src/modules/profiles/**'
       - 'apps/web/**'
+      - 'packages/ui/**'
       - 'infrastructure/tests/perf/**'
       - '.github/workflows/phase27-query-budget.yml'
 permissions:
@@ -43,11 +44,11 @@ jobs:
         run: |
           pnpm --filter=@kurvenfunk/database generate
           pnpm turbo build --filter=api --filter=web
-      - name: Install Chromium for Web Vitals
+      - name: Install Chromium and axe-core for Web Vitals and accessibility
         run: |
-          npm install --prefix "$RUNNER_TEMP/kurvenfunk-browser" --no-save --ignore-scripts playwright@1.55.1
+          npm install --prefix "$RUNNER_TEMP/kurvenfunk-browser" --no-save --ignore-scripts playwright@1.55.1 axe-core@4.10.3
           node "$RUNNER_TEMP/kurvenfunk-browser/node_modules/playwright/cli.js" install --with-deps chromium
-      - name: Seed ~1.2 M rows, check the query budget and Web Vitals
+      - name: Seed ~1.2 M rows, check the query budget, Web Vitals, accessibility and SEO
         env:
           PERF_WEB: '1'
         run: |

@@ -93,6 +93,8 @@ services:
       WEB_URL: ${WEB_URL}
       API_URL: ${API_URL}
       AUTH_URL: ${AUTH_URL}
+      # Phase 30: only PROD may be indexed by search engines.
+      SEO_INDEXING: ${SEO_INDEXING:-false}
 
     healthcheck:
       test:

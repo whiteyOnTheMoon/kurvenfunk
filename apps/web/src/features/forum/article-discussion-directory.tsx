@@ -68,7 +68,7 @@ export function ArticleDiscussionDirectory({ apiUrl }: { apiUrl: string }) {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.header}>
         <Link href="/forum" className={styles.backLink}>
           Zum Forum
@@ -130,6 +130,6 @@ export function ArticleDiscussionDirectory({ apiUrl }: { apiUrl: string }) {
           </div>
         ) : null}
       </section>
-    </main>
+    </div>
   );
 }

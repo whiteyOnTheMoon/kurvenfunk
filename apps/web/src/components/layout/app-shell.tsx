@@ -163,6 +163,9 @@ export function AppShell({ children, apiUrl }: { children: React.ReactNode; apiU
 
   return (
     <div className={styles.shell}>
+      <a href="#main-content" className={styles.skipLink}>
+        Zum Inhalt springen
+      </a>
       <header className={styles.header}>
         <div className={styles.headerAccent} />
 
@@ -208,7 +211,7 @@ export function AppShell({ children, apiUrl }: { children: React.ReactNode; apiU
         ) : null}
       </header>
 
-      <main className={styles.main}>
+      <main id="main-content" tabIndex={-1} className={styles.main}>
         <div className={styles.contentContainer}>{children}</div>
       </main>
 

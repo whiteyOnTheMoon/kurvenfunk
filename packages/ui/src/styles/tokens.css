@@ -141,8 +141,9 @@
   --kf-surface-muted: #f3f4f4;
 
   --kf-text: var(--kf-color-ink);
-  --kf-text-muted: var(--kf-color-muted-gray);
-  --kf-text-subtle: #8a8f94;
+  /* 282: both stay >= 4.5:1 on background, surface and surface-muted (WCAG AA). */
+  --kf-text-muted: #5c6166;
+  --kf-text-subtle: #656a6f;
   --kf-text-inverse: var(--kf-color-white);
 
   --kf-border: var(--kf-color-light-gray);
@@ -183,6 +184,36 @@
   --kf-status-danger-on: var(--kf-color-danger-on);
   --kf-status-info: var(--kf-color-info);
   --kf-status-info-on: var(--kf-color-info-on);
+
+  /*
+   * Aliases for names that feature styles used without a definition (found by
+   * the Phase 30 accessibility check). An undefined var() silently dropped
+   * borders, focus rings and button text colours. New code uses the semantic
+   * names above.
+   */
+  --kf-color-accent: var(--kf-accent);
+  --kf-color-background: var(--kf-background);
+  --kf-color-border: var(--kf-border);
+  --kf-color-focus-ring: var(--kf-focus-ring);
+  --kf-color-link: var(--kf-link);
+  --kf-color-status-danger: var(--kf-status-danger);
+  --kf-color-surface: var(--kf-surface);
+  --kf-color-surface-emphasis: var(--kf-surface-muted);
+  --kf-color-surface-subtle: var(--kf-background-subtle);
+  --kf-color-text: var(--kf-text);
+  --kf-color-text-muted: var(--kf-text-muted);
+  --kf-surface-subtle: var(--kf-background-subtle);
+  --kf-on-accent: var(--kf-accent-on);
+  --kf-accent-contrast: var(--kf-accent-on);
+  --kf-danger: var(--kf-status-danger);
+  --kf-error: var(--kf-status-danger);
+  --kf-success: var(--kf-status-success);
+  --kf-status-danger-bg: color-mix(in srgb, var(--kf-status-danger) 10%, var(--kf-surface));
+  --kf-status-danger-text: var(--kf-status-danger);
+  --kf-focus: var(--kf-focus-ring);
+  --kf-focus-ring-width: 3px;
+  --kf-font-size-base: var(--kf-font-size-md);
+  --kf-space-7: 1.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -196,7 +227,7 @@
 
     --kf-text: var(--kf-color-white);
     --kf-text-muted: #aeb3b7;
-    --kf-text-subtle: var(--kf-color-muted-gray);
+    --kf-text-subtle: #9a9fa4;
     --kf-text-inverse: var(--kf-color-ink);
 
     --kf-border: #303438;

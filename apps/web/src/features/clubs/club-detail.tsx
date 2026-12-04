@@ -133,7 +133,7 @@ export function ClubDetail({ overview, apiUrl }: { overview: ClubOverviewData; a
   );
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <section className={styles.hero}>
         <div className={styles.heroIdentity}>
           <ClubLogo src={logoSrc} name={club.name} />
@@ -364,6 +364,6 @@ export function ClubDetail({ overview, apiUrl }: { overview: ClubOverviewData; a
           </EmptyState>
         )}
       </section>
-    </main>
+    </div>
   );
 }
