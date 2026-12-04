@@ -60,6 +60,11 @@ const workerEnvSchema = z
     NEWS_OTS_MAX_PAGES: z.coerce.number().int().min(1).max(100).default(5),
     NEWS_OTS_LOOKBACK_MINUTES: z.coerce.number().int().min(1).max(1_440).default(15),
 
+    // Phase 24: search indexing is disabled when no Meili key is configured.
+    MEILI_URL: z.string().trim().url().default('http://meilisearch:7700'),
+    MEILI_MASTER_KEY: z.string().min(1).optional(),
+    SEARCH_SYNC_INTERVAL_MS: z.coerce.number().int().min(10_000).max(3_600_000).default(60_000),
+
     WORKER_RUN_STARTUP_TEST: z
       .enum(['true', 'false'])
       .default('false')

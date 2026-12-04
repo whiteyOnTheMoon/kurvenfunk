@@ -195,10 +195,15 @@ services:
       KEYCLOAK_MAILER_REALM: ${KEYCLOAK_MAILER_REALM:-kurvenfunk}
       KEYCLOAK_MAILER_CLIENT_ID: ${KEYCLOAK_MAILER_CLIENT_ID:-}
       KEYCLOAK_MAILER_CLIENT_SECRET: ${KEYCLOAK_MAILER_CLIENT_SECRET:-}
+      # Phase 24 search indexing (worker is the only writer).
+      MEILI_URL: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
     depends_on:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      meilisearch:
         condition: service_healthy
 
     healthcheck:
