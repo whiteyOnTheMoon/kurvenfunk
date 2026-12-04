@@ -33,6 +33,12 @@ export const PERMISSIONS = {
   USER_LIMIT: 'user.limit',
   USER_BAN: 'user.ban',
   USER_IPBAN: 'user.ipban',
+
+  // Phase 25 admin system.
+  ADMIN_DASHBOARD_VIEW: 'admin.dashboard.view',
+  USER_ADMIN_READ: 'user.admin.read',
+  AUDIT_READ: 'audit.read',
+  SYSTEM_STATUS_READ: 'system.status.read',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -68,11 +74,13 @@ const MODERATION_PERMISSIONS: readonly Permission[] = [
   PERMISSIONS.FORUM_POST_MODERATE,
   PERMISSIONS.USER_WARN,
   PERMISSIONS.USER_LIMIT,
+  PERMISSIONS.ADMIN_DASHBOARD_VIEW,
 ];
 
 const EDITORIAL_PERMISSIONS: readonly Permission[] = [
   PERMISSIONS.ARTICLE_CREATE,
   PERMISSIONS.ARTICLE_PUBLISH,
+  PERMISSIONS.ADMIN_DASHBOARD_VIEW,
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<PermissionRole, readonly Permission[]>> = {
