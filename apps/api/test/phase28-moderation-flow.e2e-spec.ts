@@ -273,7 +273,11 @@ describe('Phase 28 – moderation flow from report to automatic red card', () =>
       sessionRevocation: 'REVOKED',
     });
     expect(third.redCardId).toEqual(expect.any(String));
-    expect(loggedOut).toEqual([subjects.fan]);
+    // Other suites' pending revocations may be retried meanwhile; only the
+    // banned fan must be logged out, never the other participants.
+    expect(loggedOut).toContain(subjects.fan);
+    expect(loggedOut).not.toContain(subjects.reporter);
+    expect(loggedOut).not.toContain(subjects.moderator);
 
     const user = await database.user.findUniqueOrThrow({
       where: { id: fanId },
