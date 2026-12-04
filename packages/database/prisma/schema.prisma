@@ -40,6 +40,8 @@ model User {
   fanPreference       FanPreference @default(UNSET)
   favoriteClubId      String?       @db.Uuid
   onboardingCompleted Boolean       @default(false)
+  /// Phase 26.251: set on self-service deletion; the row is an anonymous tombstone.
+  deletedAt           DateTime?
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
@@ -1160,6 +1162,8 @@ enum AuditAction {
   ARTICLE_ARCHIVED
 
   ADMIN_CORRECTION
+
+  ACCOUNT_DELETED
 
   APPEAL_CREATED
   APPEAL_DECISION_PROPOSED

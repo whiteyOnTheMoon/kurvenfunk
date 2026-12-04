@@ -590,7 +590,7 @@ export function CommentComposer({ apiUrl, articleId, initialCommentCount }: Comm
         <article className={styles.createdComment}>
           {!isDeleted ? (
             <div className={styles.commentMeta}>
-              <strong>{comment.author?.nickname ?? 'Kurvenfunk User'}</strong>
+              <strong>{comment.author?.nickname ?? 'Gelöschter Benutzer'}</strong>
               {comment.hasYellowCard ? (
                 <span
                   className={styles.yellowCard}
@@ -793,7 +793,7 @@ export function CommentComposer({ apiUrl, articleId, initialCommentCount }: Comm
               onSubmit={(event) => void handleReplySubmit(event, comment.id)}
             >
               <label htmlFor={`reply-${comment.id}`}>
-                Antwort an {comment.author?.nickname ?? 'Kurvenfunk User'}
+                Antwort an {comment.author?.nickname ?? 'Gelöschter Benutzer'}
               </label>
 
               <textarea

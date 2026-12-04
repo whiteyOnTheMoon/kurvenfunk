@@ -87,4 +87,30 @@ describe('KeycloakSessionRevoker', () => {
 
     await expect(new KeycloakSessionRevoker().revokeSessions(SUBJECT)).resolves.toBe(false);
   });
+
+  it('251: deletes the identity and treats an already missing one as deleted', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: 'token' })))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: 'token' })))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+
+    const revoker = new KeycloakSessionRevoker();
+    await expect(revoker.deleteUser(SUBJECT)).resolves.toBe(true);
+    const [url, options] = fetchMock.mock.calls[1];
+    expect((url as URL).href).toBe(`http://keycloak:8080/admin/realms/kurvenfunk/users/${SUBJECT}`);
+    expect(options?.method).toBe('DELETE');
+    await expect(revoker.deleteUser(SUBJECT)).resolves.toBe(true);
+  });
+
+  it('251: reports failure when Keycloak refuses or is not configured', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: 'token' })))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }));
+    await expect(new KeycloakSessionRevoker().deleteUser(SUBJECT)).resolves.toBe(false);
+
+    delete process.env.KEYCLOAK_REVOKER_CLIENT_ID;
+    await expect(new KeycloakSessionRevoker().deleteUser(SUBJECT)).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });

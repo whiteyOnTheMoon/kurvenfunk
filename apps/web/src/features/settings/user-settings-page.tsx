@@ -9,6 +9,7 @@ import { SettingsLoadingState } from '../loading/loading-states';
 import { FanPreferenceSettings } from '../profile/fan-preference-settings';
 import styles from './user-settings-page.module.css';
 import { NotificationPreferences } from '../notifications/notification-preferences';
+import { AccountDeletionPanel } from './account-deletion-panel';
 import { DataExportPanel } from './data-export-panel';
 
 interface UserSettingsPageProps {
@@ -347,6 +348,7 @@ export function UserSettingsPage({ apiUrl }: UserSettingsPageProps) {
                 </div>
 
                 <DataExportPanel apiUrl={apiUrl} />
+                <AccountDeletionPanel apiUrl={apiUrl} nickname={profile?.nickname ?? null} />
               </section>
             ) : null}
 
