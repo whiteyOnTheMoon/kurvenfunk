@@ -14,7 +14,11 @@ import type { Request } from 'express';
 import Redis from 'ioredis';
 
 import { IpIdentityService } from './ip-identity.service';
-import { IP_RATE_LIMITS, ipLimitCategoryFor } from './ip-limited.decorator';
+import {
+  IP_RATE_LIMITS,
+  IP_READ_LIMITED_CATEGORIES,
+  ipLimitCategoryFor,
+} from './ip-limited.decorator';
 import { TemporaryIpBlockService } from './temporary-ip-block.service';
 import { TrustedClientIpService } from './trusted-client-ip.service';
 
@@ -96,7 +100,9 @@ export class IpRateLimitGuard implements CanActivate, OnModuleDestroy {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     if (!this.enabled) return true;
     const request = context.switchToHttp().getRequest<Request>();
-    const category = ipLimitCategoryFor(this.reflector, context, request.method);
+    const category = ipLimitCategoryFor(this.reflector, context, request.method, {
+      includeReads: true,
+    });
     if (!category) return true;
 
     const address = await this.trustedIp.fromRequest(request);
@@ -127,7 +133,12 @@ export class IpRateLimitGuard implements CanActivate, OnModuleDestroy {
       // A temporary block is never created on a single burst. Automatic
       // escalation requires three DISTINCT abusive minutes and explicit
       // operator opt-in, to reduce false positives on shared networks.
-      if (this.autoBlockEnabled && this.temporaryBlocks) {
+      // Read quotas never escalate: temporary blocks are a write sanction.
+      if (
+        this.autoBlockEnabled &&
+        this.temporaryBlocks &&
+        !IP_READ_LIMITED_CATEGORIES.has(category)
+      ) {
         try {
           const evidenceKey = [
             'kurvenfunk:ip-write-escalation:v1',

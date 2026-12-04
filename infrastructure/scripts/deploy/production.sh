@@ -139,6 +139,14 @@ echo "=== Apply database migrations ==="
   run --rm migrate
 
 echo
+echo "=== Keycloak brute-force detection (Phase 26.257) ==="
+# Idempotent realm setting. Never blocks the deployment: without it Keycloak
+# simply keeps its previous login throttling.
+if ! bash infrastructure/scripts/keycloak/configure-brute-force.sh prod; then
+  echo "WARNING: Keycloak brute-force detection not configured."
+fi
+
+echo
 echo "=== Derive search-only Meilisearch key for the API (Phase 24) ==="
 # Idempotent and offline; stores MEILI_SEARCH_KEY in the private env file.
 # Never blocks the deployment: without it only /search answers 503.

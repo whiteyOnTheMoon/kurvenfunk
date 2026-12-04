@@ -94,4 +94,12 @@ describe('Task 183 fail-closed temporary IP guard', () => {
     await expect(guard.canActivate(context('POST', null))).resolves.toBe(true);
     expect(blocks.findActive).not.toHaveBeenCalled();
   });
+
+  it('257: a temporary block never stops searching, it only blocks writes', async () => {
+    const { guard, trustedIp, blocks } = setup();
+    blocks.findActive.mockResolvedValue({ id: 'block-1', expiresAt: now });
+    await expect(guard.canActivate(context('GET', 'search'))).resolves.toBe(true);
+    expect(trustedIp.fromRequest).not.toHaveBeenCalled();
+    expect(blocks.findActive).not.toHaveBeenCalled();
+  });
 });

@@ -77,6 +77,7 @@ jobs:
       - name: Validate DEV deploy script syntax
         run: |
           bash -n infrastructure/scripts/deploy/dev.sh
+          bash -n infrastructure/scripts/keycloak/configure-brute-force.sh
           bash -n infrastructure/scripts/verify/dev-ots-import.sh
           bash -n infrastructure/scripts/verify/dev-editorial-readonly.sh
           bash -n infrastructure/scripts/verify/dev-phase17-accounts.sh
