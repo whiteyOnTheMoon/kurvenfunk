@@ -5,6 +5,14 @@ x-logging: &default-logging
     max-size: '10m'
     max-file: '5'
 
+# Phase 31.295: the Node.js services run as an unprivileged user on port 3000
+# and need no Linux capabilities; they must never gain privileges (setuid).
+x-hardening: &default-hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
 services:
   postgres:
     logging: *default-logging
@@ -79,6 +87,7 @@ services:
 
   web:
     logging: *default-logging
+    <<: *default-hardening
     build:
       context: .
       dockerfile: infrastructure/docker/web/Dockerfile
@@ -111,6 +120,7 @@ services:
 
   api:
     logging: *default-logging
+    <<: *default-hardening
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -177,6 +187,7 @@ services:
 
   migrate:
     logging: *default-logging
+    <<: *default-hardening
     build:
       context: .
       dockerfile: infrastructure/docker/migrate/Dockerfile
@@ -193,6 +204,7 @@ services:
 
   worker:
     logging: *default-logging
+    <<: *default-hardening
     build:
       context: .
       dockerfile: apps/worker/Dockerfile
@@ -281,6 +293,8 @@ services:
   # Telegram and/or e-mail; nothing is sent while both are unconfigured.
   monitor:
     logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: apps/worker/Dockerfile

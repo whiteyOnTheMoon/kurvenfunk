@@ -110,6 +110,8 @@ jobs:
           bash -n infrastructure/scripts/prod/runtime-preflight.sh
           bash -n infrastructure/scripts/deploy/production.sh
           node --test infrastructure/scripts/prod/prod-env.test.mjs
+          bash -n infrastructure/tests/load/run-load-test.sh
+          node --check infrastructure/tests/load/matchday-load.mjs
           bash -n infrastructure/scripts/verify/dev-phase20-182-free-live.sh
           bash -n infrastructure/scripts/verify/dev-phase20-182-api-activate.sh
           bash -n infrastructure/scripts/verify/dev-phase20-182-final-preflight.sh
@@ -191,6 +193,14 @@ jobs:
 
       - name: Build
         run: pnpm turbo build
+
+      # Phase 31.295/296: every write/admin route authenticated, every public
+      # read route reviewed; every user-related table has an export and
+      # deletion decision that matches the code.
+      - name: Security route audit and privacy inventory
+        run: |
+          node infrastructure/tests/security/route-audit.mjs
+          node infrastructure/tests/security/privacy-inventory.mjs
 
   deploy-dev:
     name: Deploy DEV
