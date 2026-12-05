@@ -80,6 +80,9 @@ jobs:
           bash -n infrastructure/scripts/keycloak/configure-brute-force.sh
           bash -n infrastructure/scripts/backup/scheduled.sh
           bash -n infrastructure/scripts/backup/install-timer.sh
+          bash -n infrastructure/scripts/backup/postgres.sh
+          bash -n infrastructure/scripts/backup/restore-drill.sh
+          bash -n infrastructure/tests/restore/run-restore-drill.sh
           bash -n infrastructure/scripts/verify/dev-ots-import.sh
           bash -n infrastructure/scripts/verify/dev-editorial-readonly.sh
           bash -n infrastructure/scripts/verify/dev-phase17-accounts.sh

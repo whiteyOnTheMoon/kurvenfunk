@@ -27,8 +27,9 @@ case "$ENVIRONMENT" in
     ;;
 esac
 
-POSTGRES_CONTAINER="${COMPOSE_PROJECT}-postgres-1"
-BACKUP_TIMEZONE="${BACKUP_TIMEZONE:-Europe/Vienna}"
+# Overrides exist for the restore drill in CI (Phase 31.294) only.
+POSTGRES_CONTAINER="${POSTGRES_BACKUP_CONTAINER:-${COMPOSE_PROJECT}-postgres-1}"
+BACKUP_ROOT="${POSTGRES_BACKUP_ROOT:-$BACKUP_ROOT}"
 BACKUP_TIMEZONE="${BACKUP_TIMEZONE:-Europe/Vienna}"
 
 if ! docker inspect "$POSTGRES_CONTAINER" >/dev/null 2>&1; then
