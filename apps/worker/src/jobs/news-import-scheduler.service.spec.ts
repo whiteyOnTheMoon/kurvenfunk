@@ -192,4 +192,44 @@ describe('NewsImportSchedulerService', () => {
 
     expect(upsertJobScheduler).not.toHaveBeenCalled();
   });
+
+  it('never schedules the fake provider in production (Phase 32.303)', async () => {
+    const service = new NewsImportSchedulerService(
+      queue,
+      config({
+        NODE_ENV: 'production',
+        NEWS_IMPORT_SCHEDULER_ENABLED: true,
+        NEWS_IMPORT_PROVIDER: 'fake',
+      }),
+    );
+
+    await service.onModuleInit();
+
+    expect(upsertJobScheduler).not.toHaveBeenCalled();
+    expect(removeJobScheduler).toHaveBeenCalledWith('news-import-fake');
+    expect(removeJobScheduler).toHaveBeenCalledWith('news-import-ots');
+  });
+
+  it('still schedules OTS in production', async () => {
+    upsertJobScheduler.mockResolvedValue({ id: 'job' });
+    const service = new NewsImportSchedulerService(
+      queue,
+      config({
+        NODE_ENV: 'production',
+        NEWS_IMPORT_SCHEDULER_ENABLED: true,
+        NEWS_IMPORT_PROVIDER: 'ots',
+      }),
+    );
+
+    await service.onModuleInit();
+
+    expect(upsertJobScheduler).toHaveBeenCalledTimes(1);
+    const [schedulerId, , template] = upsertJobScheduler.mock.calls[0] as [
+      string,
+      unknown,
+      { data: { providerKey: string } },
+    ];
+    expect(schedulerId).toBe('news-import-ots');
+    expect(template.data.providerKey).toBe('ots');
+  });
 });

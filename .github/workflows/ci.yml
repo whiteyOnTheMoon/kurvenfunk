@@ -111,6 +111,9 @@ jobs:
           bash -n infrastructure/scripts/deploy/production.sh
           node --test infrastructure/scripts/prod/prod-env.test.mjs
           bash -n infrastructure/tests/load/run-load-test.sh
+          bash -n infrastructure/scripts/verify/test-data-audit.sh
+          bash -n infrastructure/scripts/verify/dev-test-data-audit.sh
+          bash -n infrastructure/tests/test-data/run-test-data-audit.sh
           node --check infrastructure/tests/load/matchday-load.mjs
           bash -n infrastructure/scripts/verify/dev-phase20-182-free-live.sh
           bash -n infrastructure/scripts/verify/dev-phase20-182-api-activate.sh
@@ -201,6 +204,11 @@ jobs:
         run: |
           node infrastructure/tests/security/route-audit.mjs
           node infrastructure/tests/security/privacy-inventory.mjs
+
+      # Phase 32.303: the test-data audit finds seeds, perf volume and fake
+      # providers and raises no alarm on real-looking data.
+      - name: Test-data audit self-test (disposable PostgreSQL)
+        run: bash infrastructure/tests/test-data/run-test-data-audit.sh
 
   deploy-dev:
     name: Deploy DEV

@@ -28,8 +28,17 @@ export class NewsImportSchedulerService implements OnModuleInit {
     const providerKey = this.getProviderKey();
 
     const enabled = this.configService.get<boolean>('NEWS_IMPORT_SCHEDULER_ENABLED', false);
+    // Phase 32.303: synthetic news never lands in a production database.
+    const fakeForbidden =
+      providerKey === 'fake' && this.configService.get<string>('NODE_ENV') === 'production';
+    if (enabled && fakeForbidden) {
+      logger.error('Fake news provider refused in production; scheduler not registered', {
+        event: 'news-import.scheduler.fake-forbidden',
+        metadata: { queue: QUEUE_NAMES.NEWS_IMPORT, providerKey },
+      });
+    }
 
-    if (!enabled) {
+    if (!enabled || fakeForbidden) {
       const removed = await Promise.all(
         SUPPORTED_PROVIDER_KEYS.map(async (key) => ({
           providerKey: key,

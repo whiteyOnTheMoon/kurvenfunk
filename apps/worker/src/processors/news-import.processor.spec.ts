@@ -738,6 +738,21 @@ describe('NewsImportProcessor', () => {
     expect(failNewsImport).not.toHaveBeenCalled();
   });
 
+  it('refuses fake news in production without creating an import job (Phase 32.303)', async () => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      await expect(processor.process(createJob({ providerKey: 'fake' }))).rejects.toThrow(
+        'FAKE_NEWS_FORBIDDEN_ENVIRONMENT',
+      );
+    } finally {
+      process.env.NODE_ENV = previous;
+    }
+
+    expect(startNewsImport).not.toHaveBeenCalled();
+    expect(storeRecord).not.toHaveBeenCalled();
+  });
+
   it('rejects an unsupported job name without creating an import job', async () => {
     await expect(processor.process(createJob(undefined, 'unknown-job'))).rejects.toThrow(
       'Unsupported news import job: unknown-job',

@@ -24,6 +24,7 @@ on:
           - dev-residual-services-inventory
           - dev-storage-cache-deep-inventory
           - phase0-21-dev-data-audit
+          - phase32-dev-test-data-audit
           - phase20-181-dev-hmac
           - phase20-182-free-dev-preflight
           - phase20-187-dev-dashboard
@@ -683,6 +684,37 @@ jobs:
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
             "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase0-21-data-audit.sh"
+  phase32-dev-test-data-audit:
+    name: Phase 32.303 DEV test-data audit (read-only)
+    if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase32-dev-test-data-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: phase32-dev-test-data-audit
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: Configure private DEV SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEV_SSH_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/kurvenfunk_dev
+          chmod 600 ~/.ssh/kurvenfunk_dev
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Count test data on DEV without writing
+        env:
+          SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEV_SSH_USER }}
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-test-data-audit.sh"
   phase0-21-dev-synthetic-cleanup:
     name: Phase 0-21 DEV guarded synthetic accounts, articles and comments cleanup
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase0-21-dev-synthetic-cleanup' && inputs.confirm == 'phase0-21-dev-synthetic-cleanup'
