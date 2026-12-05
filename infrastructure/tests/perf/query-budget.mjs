@@ -188,6 +188,9 @@ if (process.env.PERF_WEB === '1') {
           { name: 'forum verein', path: `/forum/verein/${hotClub}` },
           { name: 'forum thema', path: `/forum/verein/${hotClub}/thema/${hotThread}` },
           { name: 'suche', path: '/suche?q=perf', canonical: false, keyboard: false },
+          // 298/299: legal pages, here without operator details ("Angabe fehlt").
+          { name: 'impressum', path: '/impressum' },
+          { name: 'datenschutz', path: '/datenschutz' },
         ],
       });
       console.table(quality.rows);

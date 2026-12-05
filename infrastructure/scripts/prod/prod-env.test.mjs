@@ -37,6 +37,10 @@ function goodEnv(overrides = {}) {
     KEYCLOAK_MAILER_CLIENT_SECRET: pw('g'),
     MEILI_MASTER_KEY: pw('h'),
     MEILI_SEARCH_KEY: pw('i'),
+    LEGAL_OPERATOR_NAME: 'Kurvenfunk Medien OG',
+    LEGAL_ADDRESS: 'Musterstraße 1, 1010 Wien',
+    LEGAL_EMAIL: 'kontakt@kurvenfunk.at',
+    LEGAL_HOSTING_PROVIDER: 'Beispiel Hosting GmbH',
     STORAGE_ENDPOINT: 'https://abc123.r2.cloudflarestorage.com',
     STORAGE_REGION: 'auto',
     STORAGE_BUCKET: 'kurvenfunk-media',
@@ -233,4 +237,14 @@ test('CLI generate writes 0600, keeps a backup and prints no values', () => {
   for (const value of values.values()) {
     if (value.length > 20) assert.ok(!check.includes(value));
   }
+});
+
+test('legal operator details are required in production, warned in staging', () => {
+  const env = goodEnv({ LEGAL_ADDRESS: '', LEGAL_EMAIL: 'kein-mail' });
+  const prod = checkEnvironment(env);
+  assert.ok(prod.errors.includes('LEGAL_ADDRESS: missing (legal pages)'));
+  assert.ok(prod.errors.includes('LEGAL_EMAIL: not an e-mail address'));
+  const staging = checkEnvironment(goodEnv({ LEGAL_ADDRESS: '' }), { profile: 'staging' });
+  assert.ok(staging.warnings.includes('LEGAL_ADDRESS: missing (legal pages)'));
+  assert.ok(!staging.errors.some((e) => e.startsWith('LEGAL_')));
 });

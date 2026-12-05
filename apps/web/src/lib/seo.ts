@@ -219,7 +219,7 @@ export function serializeJsonLd(data: JsonLdNode | JsonLdNode[]): string {
 interface SitemapEntry {
   url: string;
   lastModified?: Date;
-  changeFrequency?: 'hourly' | 'daily' | 'weekly';
+  changeFrequency?: 'hourly' | 'daily' | 'weekly' | 'yearly';
   priority?: number;
 }
 
@@ -238,6 +238,14 @@ export interface SitemapSources {
 /** Upper bound per sitemap file is 50 000; stay well below it. */
 export const SITEMAP_MAX_ARTICLES = 5000;
 
+/** Phase 31 (298–301): public legal pages. */
+export const LEGAL_PATHS = [
+  '/impressum',
+  '/datenschutz',
+  '/nutzungsbedingungen',
+  '/community-richtlinien',
+] as const;
+
 export async function buildSitemap(
   baseUrl: string,
   sources: SitemapSources,
@@ -250,6 +258,11 @@ export async function buildSitemap(
     { url: url('/tabelle'), changeFrequency: 'daily', priority: 0.8 },
     { url: url('/forum'), changeFrequency: 'daily', priority: 0.6 },
     { url: url('/forum/artikel'), changeFrequency: 'daily', priority: 0.5 },
+    ...LEGAL_PATHS.map((path) => ({
+      url: url(path),
+      changeFrequency: 'yearly' as const,
+      priority: 0.2,
+    })),
   ];
 
   const [clubs, schedule, categories] = await Promise.all([
