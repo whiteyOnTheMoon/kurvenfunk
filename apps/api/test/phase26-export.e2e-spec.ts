@@ -164,6 +164,7 @@ describe('Phase 26 – data export over HTTP with disposable PostgreSQL', () => 
     expect(data.notificationPreferences).toEqual([
       expect.objectContaining({ type: 'SYSTEM', emailEnabled: false }),
     ]);
+    expect(data.forumReadStates).toEqual({ items: [], truncated: false });
     expect(data.moderation.cardsReceived).toEqual({
       items: [expect.objectContaining({ type: 'YELLOW', userMessage: 'Bitte keine Werbung.' })],
       truncated: false,

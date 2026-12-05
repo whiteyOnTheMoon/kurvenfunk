@@ -68,6 +68,7 @@ export async function collectUserData(
     posts,
     articles,
     subscriptions,
+    readStates,
     reports,
     cards,
     sanctions,
@@ -125,6 +126,12 @@ export async function collectUserData(
     database.threadSubscription.findMany({
       where: { userId },
       select: { threadId: true, createdAt: true },
+      orderBy: oldestFirst,
+      take,
+    }),
+    database.threadReadState.findMany({
+      where: { userId },
+      select: { threadId: true, lastReadSequenceNumber: true, lastReadAt: true },
       orderBy: oldestFirst,
       take,
     }),
@@ -230,6 +237,7 @@ export async function collectUserData(
       reactions: collection(reactions),
     },
     forumSubscriptions: collection(subscriptions),
+    forumReadStates: collection(readStates),
     notifications: collection(notifications),
     moderation: {
       reportsFiled: collection(reports),
