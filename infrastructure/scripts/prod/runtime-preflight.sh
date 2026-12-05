@@ -86,6 +86,16 @@ keycloak_db="$(psql_value "SELECT count(*) FROM pg_database WHERE datname = '$(e
 [[ "$keycloak_db" == 1 ]] && pass 'Keycloak database present' || fail 'Keycloak database missing'
 pass "PostgreSQL $(psql_value 'SHOW server_version'), max_connections $(psql_value 'SHOW max_connections'), shared_buffers $(psql_value 'SHOW shared_buffers')"
 
+echo "=== 303 Testdaten ==="
+audit_output="$(bash infrastructure/scripts/verify/test-data-audit.sh "${compose[@]}" exec -T postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -XAtq' 2>&1)" && audit_status=0 || audit_status=$?
+if [[ "$audit_status" -eq 0 ]]; then
+  pass 'no test data (seeds, perf volume, fake providers, synthetic accounts)'
+else
+  grep -E 'FOUND|incomplete' <<<"$audit_output" | sed 's/^ */      /' || true
+  if [[ "$1" == prod ]]; then fail 'test data in PROD'; else warn 'test data in STAGING'; fi
+fi
+
 echo "=== 291 Redis ==="
 redis_config() {
   "${compose[@]}" exec -T redis sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli --no-auth-warning CONFIG GET "$1" | tail -1' _ "$1"
@@ -154,6 +164,21 @@ if "${compose[@]}" exec -T \
   if ! python3 -c "$KEYCLOAK_REALM_CHECK" "$master_ssl" "$realm_json"; then
     FAILED=$((FAILED + 1))
   fi
+  # 303: test identities (QA accounts use @example.test and kf-p17-/kf-p19-). Counts only.
+  test_accounts=0
+  # Keycloak searches by prefix; '*' makes it a substring search. A user can match twice.
+  for term in '*@example.test' '*@example.com' '*@example.org' 'kf-p17-*' 'kf-p19-*'; do
+    n="$("${compose[@]}" exec -T keycloak /opt/keycloak/bin/kcadm.sh get users -r "$REALM" \
+      -q "search=$term" -q max=1000 --fields id 2>/dev/null | grep -c '"id"' || true)"
+    test_accounts=$((test_accounts + ${n:-0}))
+  done
+  if [[ "$test_accounts" -eq 0 ]]; then
+    pass 'no test accounts in Keycloak'
+  elif [[ "$1" == prod ]]; then
+    fail "$test_accounts test-account hits in Keycloak (@example.*, kf-p17-, kf-p19-)"
+  else
+    warn "$test_accounts test-account hits in Keycloak"
+  fi
 else
   unset CONFIG_ADMIN
   fail 'kcadm login with KEYCLOAK_CONFIG_ADMIN_* failed'
@@ -190,6 +215,10 @@ done
 robots="$(curl -fsS --max-time 15 "$WEB_URL/robots.txt" || true)"
 if [[ "$1" == prod ]]; then
   [[ "$robots" == *Sitemap:* ]] && pass 'robots.txt allows indexing with sitemap' || fail 'robots.txt blocks PROD'
+  demo_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$WEB_URL/design-system" || true)"
+  [[ "$demo_status" == 404 ]] && pass 'demo page /design-system hidden' || fail "demo page /design-system answers $demo_status"
+  legal="$(curl -fsS --max-time 15 "$WEB_URL/impressum" || true)"
+  [[ -n "$legal" && "$legal" != *'Angabe fehlt'* ]] && pass 'Impressum complete' || fail 'Impressum missing operator details'
 else
   [[ "$robots" == *'Disallow: /'* && "$robots" != *Sitemap:* ]] && pass 'robots.txt blocks STAGING' || fail 'STAGING is indexable'
 fi

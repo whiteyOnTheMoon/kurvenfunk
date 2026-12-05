@@ -269,6 +269,10 @@ export class NewsImportProcessor extends WorkerHost {
         normalizer: OtsNewsNormalizer;
       } {
     if (providerKey === this.fakeNewsProvider.key) {
+      // Phase 32.303: also stops jobs that were queued before a switch to production.
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('FAKE_NEWS_FORBIDDEN_ENVIRONMENT');
+      }
       return {
         provider: this.fakeNewsProvider,
         normalizer: this.fakeNewsNormalizer,
