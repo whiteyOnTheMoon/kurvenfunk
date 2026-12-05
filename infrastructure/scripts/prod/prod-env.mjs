@@ -239,6 +239,22 @@ export function checkEnvironment(env, { profile = 'production', others = [] } = 
     warnings.push('MINIO_ROOT_PASSWORD: placeholder (unused with R2, remove it)');
   }
 
+  // 298/299: Impressum and privacy policy need the operator details.
+  for (const key of [
+    'LEGAL_OPERATOR_NAME',
+    'LEGAL_ADDRESS',
+    'LEGAL_EMAIL',
+    'LEGAL_HOSTING_PROVIDER',
+  ]) {
+    if (!get(key).trim()) {
+      (profile === 'production' ? errors : warnings).push(`${key}: missing (legal pages)`);
+    }
+  }
+  for (const key of ['LEGAL_EMAIL', 'LEGAL_PRIVACY_EMAIL']) {
+    if (get(key) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(get(key)))
+      errors.push(`${key}: not an e-mail address`);
+  }
+
   // 293: object storage. PROD uses Cloudflare R2 over https.
   if (get('STORAGE_ENDPOINT')) {
     if (!httpsUrl(get('STORAGE_ENDPOINT'))) {

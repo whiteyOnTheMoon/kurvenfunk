@@ -330,6 +330,19 @@
   color: var(--kf-link);
 }
 
+.footerLegal {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--kf-space-2) var(--kf-space-5);
+  color: var(--kf-text-muted);
+  font-size: var(--kf-font-size-xs);
+}
+
+.footerLegal a:hover {
+  color: var(--kf-link);
+}
+
 .footerCopyright {
   grid-column: 1 / -1;
   padding-top: var(--kf-space-4);
@@ -417,6 +430,7 @@
     gap: var(--kf-space-3) var(--kf-space-5);
   }
 
+  .footerLegal,
   .footerCopyright {
     grid-column: auto;
   }

@@ -104,6 +104,17 @@ services:
       AUTH_URL: ${AUTH_URL}
       # Phase 30: only PROD may be indexed by search engines.
       SEO_INDEXING: ${SEO_INDEXING:-false}
+      # Phase 31 (298–301): operator details for Impressum and privacy policy.
+      LEGAL_OPERATOR_NAME: ${LEGAL_OPERATOR_NAME:-}
+      LEGAL_ADDRESS: ${LEGAL_ADDRESS:-}
+      LEGAL_EMAIL: ${LEGAL_EMAIL:-}
+      LEGAL_PHONE: ${LEGAL_PHONE:-}
+      LEGAL_BUSINESS_PURPOSE: ${LEGAL_BUSINESS_PURPOSE:-}
+      LEGAL_VAT_ID: ${LEGAL_VAT_ID:-}
+      LEGAL_COMPANY_REGISTER: ${LEGAL_COMPANY_REGISTER:-}
+      LEGAL_AUTHORITY: ${LEGAL_AUTHORITY:-}
+      LEGAL_HOSTING_PROVIDER: ${LEGAL_HOSTING_PROVIDER:-}
+      LEGAL_PRIVACY_EMAIL: ${LEGAL_PRIVACY_EMAIL:-}
 
     healthcheck:
       test:

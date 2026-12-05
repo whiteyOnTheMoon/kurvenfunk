@@ -231,6 +231,13 @@ export function AppShell({ children, apiUrl }: { children: React.ReactNode; apiU
             <Link href="/forum">Forum</Link>
           </nav>
 
+          <nav className={styles.footerLegal} aria-label="Rechtliches">
+            <Link href="/impressum">Impressum</Link>
+            <Link href="/datenschutz">Datenschutz</Link>
+            <Link href="/nutzungsbedingungen">Nutzungsbedingungen</Link>
+            <Link href="/community-richtlinien">Community-Richtlinien</Link>
+          </nav>
+
           <span className={styles.footerCopyright}>© {new Date().getFullYear()} Kurvenfunk</span>
         </div>
       </footer>
