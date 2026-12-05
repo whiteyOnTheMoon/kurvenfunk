@@ -30,6 +30,9 @@ jobs:
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter=@kurvenfunk/database generate
+        env:
+          # Only for prisma.config; generate never connects.
+          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
       - name: Build the API image like a deployment
         run: docker build -f apps/api/Dockerfile -t kurvenfunk-api:restore-drill .
       - name: Back up a seeded database and restore it
