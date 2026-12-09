@@ -13,7 +13,7 @@ Goals:
 
 ## Repository
 
-Repository: /home/ap/www/kurvenfunk
+Repository: /home/ap/www/kurvenfunk/dev
 Default owner: ap:ap
 Secrets must never be committed to Git.
 
@@ -29,7 +29,7 @@ Only the owner may read or modify environment files containing secrets.
 
 ## Persistent storage
 
-Base directory: /srv/kurvenfunk
+Base directory: /home/ap/www/kurvenfunk/data
 Environments: dev, staging, prod
 Base permissions: 0750
 Initial owner: ap:ap
@@ -78,12 +78,12 @@ Production secrets and data must never be made accessible to DEV or STAGING serv
 ## Verification
 
 Check persistent storage permissions with:
-find /srv/kurvenfunk -maxdepth 2 -printf "%M %u:%g %p\n"
+find /home/ap/www/kurvenfunk/data -maxdepth 2 -printf "%M %u:%g %p\n"
 
 Check environment files with:
-find ~/www/kurvenfunk -maxdepth 1 -type f -name ".env*" -printf "%M %u:%g %p\n"
+find ~/www/kurvenfunk/dev -maxdepth 1 -type f -name ".env*" -printf "%M %u:%g %p\n"
 
 Check unauthorized access with:
-sudo -u nobody ls /srv/kurvenfunk
+sudo -u nobody ls /home/ap/www/kurvenfunk/data
 
 The final command must fail with Permission denied.

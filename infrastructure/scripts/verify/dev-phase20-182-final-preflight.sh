@@ -2,7 +2,7 @@
 # Read-only DEV runtime readiness for the final bounded public quota checks.
 set -Eeuo pipefail
 set +x
-cd /home/ap/www/kurvenfunk || exit 1
+cd /home/ap/www/kurvenfunk/dev || exit 1
 
 if [[ "$(id -un)" != ap || "$(git branch --show-current)" != develop ||
   -z "${EXPECTED_COMMIT:-}" || "$(git rev-parse HEAD)" != "$EXPECTED_COMMIT" ||

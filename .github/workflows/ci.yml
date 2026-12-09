@@ -252,7 +252,7 @@ jobs:
             -i ~/.ssh/kurvenfunk_dev \
             -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' ./infrastructure/scripts/deploy/dev.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' ./infrastructure/scripts/deploy/dev.sh"
 
       # Read-only post-deploy gates, run in order; the first failure stops.
       - name: Verify DEV runtime and HTTP guards (read-only)
@@ -284,7 +284,7 @@ jobs:
             ./infrastructure/scripts/verify/dev-phase23-226-inbox-readonly.sh; do
             echo "::group::$script"
             ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-              "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash $script"
+              "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash $script"
             echo "::endgroup::"
           done
 
@@ -300,7 +300,7 @@ jobs:
             -i ~/.ssh/kurvenfunk_dev \
             -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase17-accounts.sh inspect"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase17-accounts.sh inspect"
 
       - name: Inspect DEV Phase 19 moderator test account (read-only)
         env:
@@ -314,7 +314,7 @@ jobs:
             -i ~/.ssh/kurvenfunk_dev \
             -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase19-moderator.sh inspect"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase19-moderator.sh inspect"
 
   verify-dev-ots:
     name: Verify DEV APA-OTS imports (read-only, acceptance)
@@ -353,7 +353,7 @@ jobs:
             -i ~/.ssh/kurvenfunk_dev \
             -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-ots-import.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-ots-import.sh"
 
   deploy-staging:
     name: Deploy STAGING
@@ -397,7 +397,7 @@ jobs:
             -i ~/.ssh/kurvenfunk_staging \
             -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk-staging && EXPECTED_COMMIT='$EXPECTED_COMMIT' ./infrastructure/scripts/deploy/staging.sh"
+            "cd ~/www/kurvenfunk/staging && EXPECTED_COMMIT='$EXPECTED_COMMIT' ./infrastructure/scripts/deploy/staging.sh"
 
   phase21-201-real-queue:
     name: Phase 21.201 real worker + Redis + PostgreSQL queue acceptance

@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 set +x
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?An exact tested develop SHA is required}"
 cd "$PROJECT_DIR"
 

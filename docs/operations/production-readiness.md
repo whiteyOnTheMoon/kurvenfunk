@@ -1,13 +1,13 @@
 # Production Readiness (Phase 31, 288–293)
 
 Go-Live-Ablauf für PROD (STAGING genauso mit `staging`). Alle Befehle laufen auf dem VPS im Checkout
-der Umgebung (`~/www/kurvenfunk-production`). Kein Werkzeug gibt Secret-Werte aus.
+der Umgebung (`~/www/kurvenfunk/prod`). Kein Werkzeug gibt Secret-Werte aus.
 
 ## 1. Secrets (288)
 
 ```bash
 node infrastructure/scripts/prod/prod-env.mjs generate .env.prod   # nur fehlende/Platzhalter
-node infrastructure/scripts/prod/prod-env.mjs check .env.prod --compare ../kurvenfunk-staging/.env.staging
+node infrastructure/scripts/prod/prod-env.mjs check .env.prod --compare ../staging/.env.staging
 ```
 
 - `generate` erzeugt nur Werte, die fehlen oder Platzhalter sind (`change-me`, leer …): Passwörter für

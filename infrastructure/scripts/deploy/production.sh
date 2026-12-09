@@ -2,13 +2,13 @@
 
 set -Eeuo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk-production}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/prod}"
 BRANCH="main"
 COMPOSE_PROJECT="kurvenfunk-prod"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:-}"
 LOCK_FILE="/tmp/kurvenfunk-prod-deploy.lock"
-BACKUP_DIR="/srv/kurvenfunk/prod/backups/pre-deploy"
-RELEASE_DIR="/srv/kurvenfunk/prod/releases"
+BACKUP_DIR="/home/ap/www/kurvenfunk/data/prod/backups/pre-deploy"
+RELEASE_DIR="/home/ap/www/kurvenfunk/data/prod/releases"
 CURRENT_RELEASE_FILE="$RELEASE_DIR/current"
 PREVIOUS_RELEASE_FILE="$RELEASE_DIR/previous"
 
@@ -88,7 +88,7 @@ echo "=== Validate Compose configuration ==="
 echo
 echo "=== Check .env.prod (Phase 31.288; key names only, never values) ==="
 # Secrets must not be shared with STAGING; its checkout lives next to this one.
-STAGING_ENV_FILE="${STAGING_ENV_FILE:-$HOME/www/kurvenfunk-staging/.env.staging}"
+STAGING_ENV_FILE="${STAGING_ENV_FILE:-$HOME/www/kurvenfunk/staging/.env.staging}"
 ENV_CHECK=(node infrastructure/scripts/prod/prod-env.mjs check .env.prod --profile production)
 ENV_MOUNTS=(-v "$PROJECT_DIR:/w:ro")
 if [[ -f "$STAGING_ENV_FILE" ]]; then
@@ -282,7 +282,7 @@ echo "=== PRODUCTION Services ==="
 echo
 echo "=== Install stable rollback command ==="
 
-BIN_DIR="/srv/kurvenfunk/prod/bin"
+BIN_DIR="/home/ap/www/kurvenfunk/data/prod/bin"
 
 mkdir -p "$BIN_DIR"
 chmod 750 "$BIN_DIR"

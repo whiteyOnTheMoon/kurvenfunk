@@ -22,7 +22,7 @@ Environment:
 
 Backup:
 
-- `/srv/kurvenfunk/staging/backups/postgres/20260813-235755`
+- `/home/ap/www/kurvenfunk/data/staging/backups/postgres/20260813-235755`
 
 Contents:
 
@@ -41,7 +41,7 @@ Environment:
 
 Backup:
 
-- `/srv/kurvenfunk/staging/backups/keycloak/20260814-001023`
+- `/home/ap/www/kurvenfunk/data/staging/backups/keycloak/20260814-001023`
 
 Contents:
 

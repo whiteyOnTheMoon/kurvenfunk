@@ -5,7 +5,7 @@ set -Eeuo pipefail
 set +x
 umask 077
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?Exact CI-tested develop SHA is required}"
 MODE="${DEV_RESIDUAL_RESET_MODE:-plan}"
 [[ "${DEV_RESIDUAL_RESET_TARGET:-}" == DEV && ( "$MODE" == plan || "$MODE" == apply ) ]] || {
@@ -90,7 +90,7 @@ master_users_before="$(psql_kc -At -c "SELECT count(*) FROM user_entity u JOIN r
 for mapping in 'redis:/data' 'minio:/data' 'meilisearch:/meili_data' 'mailpit:/data'; do
   service="${mapping%%:*}"
   target="${mapping#*:}"
-  source="/srv/kurvenfunk/dev/$service"
+  source="/home/ap/www/kurvenfunk/data/dev/$service"
   [[ -d "$source" && ! -L "$source" ]] || { echo "ERROR: DEV_VOLUME_MISSING=$service"; exit 1; }
   cid="$("${compose[@]}" ps -q "$service")"
   python3 - "$cid" "$source" "$target" <<'PY'
@@ -149,7 +149,7 @@ for db_role in application keycloak; do
   echo "DEV_RESIDUAL_BACKUP_VERIFIED=$db_role; SHA256=$(sha256sum "$file" | cut -d ' ' -f 1)"
 done
 for volume in redis minio meilisearch mailpit; do
-  source="/srv/kurvenfunk/dev/$volume"
+  source="/home/ap/www/kurvenfunk/data/dev/$volume"
   # The existing postgres Alpine image contains tar; no new image download needed.
   docker run --rm --network none \
     -v "$source:/source:ro" -v "$backup_dir:/backup:rw" \

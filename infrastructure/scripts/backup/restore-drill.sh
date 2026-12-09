@@ -10,7 +10,7 @@
 # Prints the duration of each step (restore time objective). Never touches a
 # running STAGING/PROD container; everything is removed at the end.
 #
-#   bash infrastructure/scripts/backup/restore-drill.sh /srv/kurvenfunk/prod/backups/postgres/<timestamp> \
+#   bash infrastructure/scripts/backup/restore-drill.sh /home/ap/www/kurvenfunk/data/prod/backups/postgres/<timestamp> \
 #     [--api-image kurvenfunk-prod-api] [--keycloak-image quay.io/keycloak/keycloak:26.6.3] \
 #     [--expect counts.txt] [--write-counts counts.txt]
 set -Eeuo pipefail

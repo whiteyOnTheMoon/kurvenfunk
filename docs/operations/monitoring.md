@@ -68,7 +68,7 @@ Ohne Token gibt es `GET /api/v1/health/traffic` nicht (404), der 5xx-Anteil wird
 
 CPU/RAM gehören zum ganzen VPS. `MONITOR_HOST_CHECKS=true` nur in **einer** Umgebung setzen (bis PROD
 läuft: DEV, danach PROD). Platten: DEV prüft das Dateisystem des Projektordners, STAGING/PROD das von
-`/srv/kurvenfunk/<umgebung>/backups` (eingebunden nur lesend).
+`/home/ap/www/kurvenfunk/data/<umgebung>/backups` (eingebunden nur lesend).
 
 ### 5. Backups planen (278)
 

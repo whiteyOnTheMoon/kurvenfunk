@@ -2,7 +2,7 @@
 # Phase 32.303: read-only test-data audit of DEV (counts only, no personal data).
 set -Eeuo pipefail
 set +x
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?EXPECTED_COMMIT is required}"
 cd "$PROJECT_DIR"
 if [[ "$(git branch --show-current)" != develop || ! -f .env.dev ]]; then

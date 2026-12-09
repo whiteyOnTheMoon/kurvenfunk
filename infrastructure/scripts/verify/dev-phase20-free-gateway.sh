@@ -5,7 +5,7 @@ set -Eeuo pipefail
 set +x
 umask 077
 
-cd /home/ap/www/kurvenfunk || exit 1
+cd /home/ap/www/kurvenfunk/dev || exit 1
 if [[ "$(id -un)" != "ap" || "$(git branch --show-current)" != "develop" ||
   -z "${EXPECTED_COMMIT:-}" || "$(git rev-parse HEAD)" != "$EXPECTED_COMMIT" ||
   -n "$(git status --porcelain)" || ! -f .env.dev ]]; then

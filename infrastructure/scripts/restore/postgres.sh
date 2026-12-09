@@ -8,7 +8,7 @@ Usage:
   $0 <staging|production> <backup-directory> --confirm
 
 Example:
-  $0 staging /srv/kurvenfunk/staging/backups/postgres/20260813-235755 --confirm
+  $0 staging /home/ap/www/kurvenfunk/data/staging/backups/postgres/20260813-235755 --confirm
 
 WARNING:
   This replaces the kurvenfunk and keycloak databases of the selected
@@ -33,17 +33,17 @@ fi
 case "$ENVIRONMENT" in
   staging)
     COMPOSE_PROJECT="kurvenfunk-staging"
-    REPOSITORY="/home/ap/www/kurvenfunk-staging"
+    REPOSITORY="/home/ap/www/kurvenfunk/staging"
     ENV_FILE=".env.staging"
     COMPOSE_OVERRIDE="compose.staging.yml"
-    EXPECTED_BACKUP_ROOT="/srv/kurvenfunk/staging/backups/postgres"
+    EXPECTED_BACKUP_ROOT="/home/ap/www/kurvenfunk/data/staging/backups/postgres"
     ;;
   production)
     COMPOSE_PROJECT="kurvenfunk-prod"
-    REPOSITORY="/home/ap/www/kurvenfunk-production"
+    REPOSITORY="/home/ap/www/kurvenfunk/prod"
     ENV_FILE=".env.prod"
     COMPOSE_OVERRIDE="compose.prod.yml"
-    EXPECTED_BACKUP_ROOT="/srv/kurvenfunk/prod/backups/postgres"
+    EXPECTED_BACKUP_ROOT="/home/ap/www/kurvenfunk/data/prod/backups/postgres"
     ;;
   *)
     usage

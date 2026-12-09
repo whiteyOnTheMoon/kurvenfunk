@@ -4,7 +4,7 @@
 set -Eeuo pipefail
 set +x
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?Exact tested develop SHA required}"
 cd "$PROJECT_DIR"
 [[ "$(git branch --show-current)" == develop && -f .env.dev && ! -L .env.dev ]] || {

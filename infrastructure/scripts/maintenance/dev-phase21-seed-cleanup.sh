@@ -4,7 +4,7 @@ set -Eeuo pipefail
 set +x
 umask 077
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?EXPECTED_COMMIT is required}"
 MODE="${PHASE21_CLEANUP_MODE:-plan}"
 

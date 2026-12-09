@@ -35,10 +35,10 @@ esac
 
 case "$ENVIRONMENT" in
   staging)
-    DEFAULT_BACKUP_ROOT="/srv/kurvenfunk/staging/backups/${BACKUP_KIND}"
+    DEFAULT_BACKUP_ROOT="/home/ap/www/kurvenfunk/data/staging/backups/${BACKUP_KIND}"
     ;;
   production)
-    DEFAULT_BACKUP_ROOT="/srv/kurvenfunk/prod/backups/${BACKUP_KIND}"
+    DEFAULT_BACKUP_ROOT="/home/ap/www/kurvenfunk/data/prod/backups/${BACKUP_KIND}"
     ;;
   *)
     usage

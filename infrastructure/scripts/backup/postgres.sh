@@ -16,11 +16,11 @@ ENVIRONMENT="$1"
 case "$ENVIRONMENT" in
   staging)
     COMPOSE_PROJECT="kurvenfunk-staging"
-    BACKUP_ROOT="/srv/kurvenfunk/staging/backups/postgres"
+    BACKUP_ROOT="/home/ap/www/kurvenfunk/data/staging/backups/postgres"
     ;;
   production)
     COMPOSE_PROJECT="kurvenfunk-prod"
-    BACKUP_ROOT="/srv/kurvenfunk/prod/backups/postgres"
+    BACKUP_ROOT="/home/ap/www/kurvenfunk/data/prod/backups/postgres"
     ;;
   *)
     usage

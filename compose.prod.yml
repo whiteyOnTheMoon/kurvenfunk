@@ -33,11 +33,11 @@ services:
 
   postgres:
     volumes:
-      - /srv/kurvenfunk/prod/postgres:/var/lib/postgresql/data
+      - ../data/prod/postgres:/var/lib/postgresql/data
 
   redis:
     volumes:
-      - /srv/kurvenfunk/prod/redis:/data
+      - ../data/prod/redis:/data
 
   monitor:
     environment:
@@ -46,7 +46,7 @@ services:
       MONITOR_BACKUP_DIRS: ${MONITOR_BACKUP_DIRS:-postgres=/backups/postgres:26,keycloak=/backups/keycloak:26}
     volumes:
       # 278: backups are only read; /srv also gives the data disk usage.
-      - /srv/kurvenfunk/prod/backups:/backups:ro
+      - ../data/prod/backups:/backups:ro
 
   keycloak:
     command:
@@ -67,7 +67,7 @@ services:
     ports:
       - '127.0.0.1:3104:7700'
     volumes:
-      - /srv/kurvenfunk/prod/meilisearch:/meili_data
+      - ../data/prod/meilisearch:/meili_data
 
 x-kurvenfunk-environment:
   name: production

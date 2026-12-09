@@ -52,7 +52,7 @@ nicht eine Sammlung unabhängig deployter Microservices.
 `compose.yml` definiert PostgreSQL, Redis, Web, API, Worker, Keycloak
 und Meilisearch. `compose.dev.yml`, `compose.staging.yml` und
 `compose.prod.yml` ergänzen eigene Konfigurationen. Lokale Volumes
-liegen nach Environment getrennt unter `/srv/kurvenfunk/`.
+liegen nach Environment getrennt unter `/home/ap/www/kurvenfunk/data/`.
 
 Die Compose-Netzwerke heißen `frontend` und `backend`.
 Nur definierte Dienste dürfen über konfigurierte Tunnel/Ports

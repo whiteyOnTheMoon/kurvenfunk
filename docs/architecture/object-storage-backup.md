@@ -66,7 +66,7 @@ derivatives in their storage keys or metadata.
 
 Development uses MinIO under:
 
-`/srv/kurvenfunk/dev/minio`
+`/home/ap/www/kurvenfunk/data/dev/minio`
 
 Development object storage contains disposable development and test data.
 
@@ -80,7 +80,7 @@ on MinIO persistence.
 
 Staging uses MinIO under:
 
-`/srv/kurvenfunk/staging/minio`
+`/home/ap/www/kurvenfunk/data/staging/minio`
 
 Staging is not permitted to contain the only copy of important production
 assets.
