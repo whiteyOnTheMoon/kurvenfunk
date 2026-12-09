@@ -2,7 +2,7 @@
 # DEV-only read-only HTTP verification for Forum category task 22.209.
 set -Eeuo pipefail
 set +x
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?Exact tested commit required}"
 cd "$PROJECT_DIR"
 [[ -f .env.dev && ! -L .env.dev && "$(git branch --show-current)" == develop ]] || {

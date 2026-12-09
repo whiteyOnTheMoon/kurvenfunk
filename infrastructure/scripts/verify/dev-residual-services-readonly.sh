@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 set +x
 umask 077
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?Exact develop commit required}"
 [[ "$DEV_RESIDUAL_TARGET" == DEV ]] || { echo "ERROR: DEV_ONLY"; exit 1; }
 cd "$PROJECT_DIR"

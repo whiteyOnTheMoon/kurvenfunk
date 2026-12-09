@@ -4,7 +4,7 @@ set -Eeuo pipefail
 set +x
 umask 077
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?Exact tested commit required}"
 MODE="${DEV_FULL_RESET_MODE:-plan}"
 [[ "${DEV_FULL_RESET_TARGET:-}" == DEV && ( "$MODE" == plan || "$MODE" == apply ) ]] || {

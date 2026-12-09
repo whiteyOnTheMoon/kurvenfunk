@@ -4,8 +4,8 @@
 
 | Was | Skript | Wann | Wohin |
 | --- | --- | --- | --- |
-| PostgreSQL `kurvenfunk` + `keycloak` (custom format), Rollen ohne Passwörter | `backup/postgres.sh` | täglich 03:15 (Timer, `install-timer.sh`) und vor jedem PROD-Deploy | `/srv/kurvenfunk/<env>/backups/postgres/<zeit>/` |
-| Keycloak-Realm-Export (JSON, Benutzer getrennt) | `backup/keycloak.sh` | täglich 03:15 | `/srv/kurvenfunk/<env>/backups/keycloak/<zeit>/` |
+| PostgreSQL `kurvenfunk` + `keycloak` (custom format), Rollen ohne Passwörter | `backup/postgres.sh` | täglich 03:15 (Timer, `install-timer.sh`) und vor jedem PROD-Deploy | `/home/ap/www/kurvenfunk/data/<env>/backups/postgres/<zeit>/` |
+| Keycloak-Realm-Export (JSON, Benutzer getrennt) | `backup/keycloak.sh` | täglich 03:15 | `/home/ap/www/kurvenfunk/data/<env>/backups/keycloak/<zeit>/` |
 | Aufbewahrung | `backup/rotation.sh` | nach erfolgreichem Lauf | – |
 
 Der Monitor meldet kritisch, wenn 26 h kein neues Backup erscheint (`docs/operations/monitoring.md`).
@@ -32,8 +32,8 @@ inkl. Keycloak und API in ~45 s.
 **Auf dem VPS, monatlich mit dem echten letzten Backup:**
 
 ```bash
-cd ~/www/kurvenfunk-production
-latest="$(ls -1d /srv/kurvenfunk/prod/backups/postgres/2* | tail -1)"
+cd ~/www/kurvenfunk/prod
+latest="$(ls -1d /home/ap/www/kurvenfunk/data/prod/backups/postgres/2* | tail -1)"
 sudo bash infrastructure/scripts/backup/restore-drill.sh "$latest" --api-image kurvenfunk-prod-api
 ```
 
@@ -44,7 +44,7 @@ Ergebnis (`RESTORE_DRILL: PASS`, Dauer) im Betriebslog festhalten.
 Nur nach einem erfolgreichen Drill mit genau diesem Backup. Beispiel PROD, Backup-Verzeichnis `$B`:
 
 ```bash
-cd ~/www/kurvenfunk-production
+cd ~/www/kurvenfunk/prod
 C=(docker compose -p kurvenfunk-prod --env-file .env.prod -f compose.yml -f compose.prod.yml)
 KC_USER="$(grep '^KEYCLOAK_DB_USER=' .env.prod | cut -d= -f2)"
 "${C[@]}" stop web api worker monitor keycloak cloudflared        # Schreibzugriffe stoppen

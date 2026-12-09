@@ -2,7 +2,7 @@
 
 set -Eeuo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk-staging}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/staging}"
 BRANCH="main"
 COMPOSE_PROJECT="kurvenfunk-staging"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:-}"

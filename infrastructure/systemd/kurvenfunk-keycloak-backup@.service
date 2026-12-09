@@ -8,5 +8,5 @@ Type=oneshot
 User=ap
 Group=ap
 Environment=BACKUP_KIND=keycloak
-ExecStart=/srv/kurvenfunk/bin/keycloak-backup.sh %i
-ExecStartPost=/srv/kurvenfunk/bin/postgres-backup-rotation.sh %i --apply
+ExecStart=/home/ap/www/kurvenfunk/data/bin/keycloak-backup.sh %i
+ExecStartPost=/home/ap/www/kurvenfunk/data/bin/postgres-backup-rotation.sh %i --apply

@@ -4,7 +4,7 @@ set +x
 umask 077
 
 # Run from the existing clean DEV checkout. No checkout or deployment is needed.
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 cd "$PROJECT_DIR"
 
 test "$(git branch --show-current)" = develop

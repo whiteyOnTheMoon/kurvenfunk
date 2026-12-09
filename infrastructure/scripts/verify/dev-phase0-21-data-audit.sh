@@ -2,7 +2,7 @@
 # Read-only cross-module DEV inventory. No cleanup or sensitive values.
 set -Eeuo pipefail
 set +x
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?EXPECTED_COMMIT is required}"
 cd "$PROJECT_DIR"
 if [[ "$(git branch --show-current)" != develop || ! -f .env.dev ]]; then

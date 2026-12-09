@@ -91,7 +91,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/keycloak/apply-dev-branding.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/keycloak/apply-dev-branding.sh"
   phase20-182-final-dev:
     name: Task 182 final bounded public DEV 429 acceptance
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-182-final-dev' && inputs.confirm == 'phase20-182-final-dev'
@@ -125,7 +125,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-182-final-preflight.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-182-final-preflight.sh"
       - name: Controlled public login, registration, reset, comments and reports quotas
         run: node infrastructure/scripts/verify/phase20-182-public-quotas.mjs
   phase20-178-dev-http:
@@ -157,7 +157,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-limited.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-limited.sh"
   phase20-179-dev-http:
     name: Task 179 real DEV LIMITED matrix acceptance (synthetic users)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-179-dev-http' && inputs.confirm == 'phase20-179-dev-http'
@@ -187,7 +187,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-matrix.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-matrix.sh"
   phase20-186-dev-session-revoke:
     name: Task 186 DEV real Keycloak PKCE session revocation & recovery (synthetic users)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-186-dev-session-revoke' && inputs.confirm == 'phase20-186-dev-session-revoke'
@@ -217,7 +217,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-session-revoke.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-session-revoke.sh"
   phase20-180-dev-http:
     name: Task 180 real DEV BANNED handling acceptance (synthetic users)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-180-dev-http' && inputs.confirm == 'phase20-180-dev-http'
@@ -247,7 +247,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-banned.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-banned.sh"
   phase20-181-dev-hmac:
     name: Task 181 DEV HMAC runtime verification (ephemeral keys only)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-181-dev-hmac'
@@ -276,7 +276,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-ip-hashing.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-ip-hashing.sh"
   phase20-189-dev-appeals:
     name: Task 189 DEV read-only appeals identity and privacy
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-189-dev-appeals'
@@ -305,7 +305,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-189-appeals.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-189-appeals.sh"
   phase20-190-dev-four-eyes:
     name: Task 190 DEV read-only four-eyes policy and permissions
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-190-dev-four-eyes'
@@ -334,7 +334,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-190-four-eyes.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-190-four-eyes.sh"
   phase20-191-dev-worker:
     name: Task 191 DEV synthetic live worker expiration and cleanup
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-191-dev-worker' && inputs.confirm == 'phase20-191-dev-worker'
@@ -364,7 +364,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-191-worker.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-191-worker.sh"
   phase20-188-dev-history:
     name: Task 188 DEV read-only account history RBAC/privacy
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-188-dev-history'
@@ -393,7 +393,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-188-history.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-188-history.sh"
   phase20-187-dev-dashboard:
     name: Task 187 DEV read-only moderation dashboard RBAC/privacy
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-187-dev-dashboard'
@@ -422,7 +422,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-187-dashboard.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-187-dashboard.sh"
   phase20-185-dev-smoke:
     name: Task 185 DEV synthetic RED-linked temporary IP protection (cleanup required)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-185-dev-smoke' && inputs.confirm == 'phase20-185-dev-smoke'
@@ -452,7 +452,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-185-smoke.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-185-smoke.sh"
   phase20-184-dev-smoke:
     name: Task 184 DEV synthetic manual IP ban and revoke (cleanup required)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-184-dev-smoke' && inputs.confirm == 'phase20-184-dev-smoke'
@@ -482,7 +482,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-184-smoke.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-184-smoke.sh"
   phase20-183-dev-smoke:
     name: Task 183 DEV synthetic runtime smoke (no active IP blocks)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-183-dev-smoke' && inputs.confirm == 'phase20-183-dev-smoke'
@@ -512,7 +512,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-183-smoke.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-183-smoke.sh"
   phase20-182-dev-api:
     name: Task 182 DEV API rate-limit smoke (synthetic Redis data)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-182-dev-api' && inputs.confirm == 'phase20-182-dev-api'
@@ -542,7 +542,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-ip-rate-limits.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-ip-rate-limits.sh"
   prune-merged-branches:
     name: Remove safely verifiable obsolete PR branches
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'prune-merged-branches' && inputs.confirm == 'prune-merged-branches'
@@ -590,7 +590,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase21-seed-audit.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase21-seed-audit.sh"
   dev-residual-services-inventory:
     name: Read-only DEV identity, objects, search, cache and mail inventory
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'dev-residual-services-inventory'
@@ -621,7 +621,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_TARGET=DEV bash ./infrastructure/scripts/verify/dev-residual-services-readonly.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_TARGET=DEV bash ./infrastructure/scripts/verify/dev-residual-services-readonly.sh"
   dev-storage-cache-deep-inventory:
     name: Verify all DEV MinIO buckets and Redis key classes (read-only)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'dev-storage-cache-deep-inventory'
@@ -652,7 +652,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_STORAGE_AUDIT_TARGET=DEV bash ./infrastructure/scripts/verify/dev-storage-cache-readonly.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_STORAGE_AUDIT_TARGET=DEV bash ./infrastructure/scripts/verify/dev-storage-cache-readonly.sh"
   phase0-21-dev-data-audit:
     name: Phase 0-21 DEV cross-module synthetic-data inventory (read-only)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase0-21-dev-data-audit'
@@ -683,7 +683,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase0-21-data-audit.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase0-21-data-audit.sh"
   phase32-dev-test-data-audit:
     name: Phase 32.303 DEV test-data audit (read-only)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase32-dev-test-data-audit'
@@ -714,7 +714,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-test-data-audit.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-test-data-audit.sh"
   phase0-21-dev-synthetic-cleanup:
     name: Phase 0-21 DEV guarded synthetic accounts, articles and comments cleanup
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase0-21-dev-synthetic-cleanup' && inputs.confirm == 'phase0-21-dev-synthetic-cleanup'
@@ -746,7 +746,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' PHASE021_CLEANUP_MODE=apply bash ./infrastructure/scripts/maintenance/dev-phase0-21-synthetic-cleanup.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' PHASE021_CLEANUP_MODE=apply bash ./infrastructure/scripts/maintenance/dev-phase0-21-synthetic-cleanup.sh"
   dev-keycloak-delete-plan:
     name: Read-only DEV Keycloak candidate enumeration with SQL/API parity
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'dev-keycloak-delete-plan'
@@ -777,7 +777,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_KEYCLOAK_CLEAR_MODE=plan bash ./infrastructure/scripts/maintenance/dev-residual-clear-keycloak.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_KEYCLOAK_CLEAR_MODE=plan bash ./infrastructure/scripts/maintenance/dev-residual-clear-keycloak.sh"
   dev-residual-reset-preflight:
     name: DEV-only external data reset preflight (strictly read-only)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'dev-residual-reset-preflight'
@@ -808,7 +808,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_RESET_TARGET=DEV DEV_RESIDUAL_RESET_MODE=plan bash ./infrastructure/scripts/maintenance/dev-residual-reset.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_RESET_TARGET=DEV DEV_RESIDUAL_RESET_MODE=plan bash ./infrastructure/scripts/maintenance/dev-residual-reset.sh"
   dev-residual-reset-apply:
     name: DEV-only complete residual data reset (private backups, explicit approval)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'dev-residual-reset-apply' && inputs.confirm == 'dev-residual-reset-apply'
@@ -840,7 +840,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_RESET_TARGET=DEV DEV_RESIDUAL_RESET_MODE=apply DEV_RESIDUAL_RESET_CONFIRM=CLEAR_DEV_ONLY_RESIDUAL_DATA bash ./infrastructure/scripts/maintenance/dev-residual-reset.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_RESIDUAL_RESET_TARGET=DEV DEV_RESIDUAL_RESET_MODE=apply DEV_RESIDUAL_RESET_CONFIRM=CLEAR_DEV_ONLY_RESIDUAL_DATA bash ./infrastructure/scripts/maintenance/dev-residual-reset.sh"
   dev-full-app-db-reset:
     name: Reset DEV application database with verified private backups
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'dev-full-app-db-reset' && inputs.confirm == 'dev-full-app-db-reset'
@@ -872,7 +872,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_FULL_RESET_TARGET=DEV DEV_FULL_RESET_MODE=apply DEV_FULL_RESET_CONFIRM=RESET_ALL_DEV_APPLICATION_DATA bash ./infrastructure/scripts/maintenance/dev-full-app-reset.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' DEV_FULL_RESET_TARGET=DEV DEV_FULL_RESET_MODE=apply DEV_FULL_RESET_CONFIRM=RESET_ALL_DEV_APPLICATION_DATA bash ./infrastructure/scripts/maintenance/dev-full-app-reset.sh"
   phase21-dev-seed-cleanup:
     name: Phase 21 DEV guarded seed cleanup (private backup, exact fingerprints)
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase21-dev-seed-cleanup' && inputs.confirm == 'phase21-dev-seed-cleanup'
@@ -904,7 +904,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' PHASE21_CLEANUP_MODE=apply bash ./infrastructure/scripts/maintenance/dev-phase21-seed-cleanup.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' PHASE21_CLEANUP_MODE=apply bash ./infrastructure/scripts/maintenance/dev-phase21-seed-cleanup.sh"
   phase21-branch-cleanup:
     name: Prune verified merged branches after authorized Phase 21 merge
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase21-branch-cleanup' && inputs.confirm == 'phase21-branch-cleanup'
@@ -1004,7 +1004,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-free-gateway.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-free-gateway.sh"
   phase20-182-free-dev-verify:
     name: Task 182 Cloudflare Free public and private DEV acceptance
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'phase20-182-free-dev-verify' && inputs.confirm == 'phase20-182-free-dev-verify'
@@ -1038,7 +1038,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-182-free-live.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-182-free-live.sh"
       - name: Verify public DEV OIDC and bounded invalid-client token quota
         run: node infrastructure/scripts/verify/phase20-182-public-edge.mjs
   phase20-182-dev-api-activate:
@@ -1072,7 +1072,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-182-api-activate.sh"
+            "cd ~/www/kurvenfunk/dev && EXPECTED_COMMIT='$EXPECTED_COMMIT' bash ./infrastructure/scripts/verify/dev-phase20-182-api-activate.sh"
   dev-keycloak-mailpit:
     name: Configure DEV Keycloak email delivery to private Mailpit
     if: github.ref == 'refs/heads/develop' && inputs.operation == 'dev-keycloak-mailpit' && inputs.confirm == 'dev-keycloak-mailpit'
@@ -1104,4 +1104,4 @@ jobs:
         run: |
           set -Eeuo pipefail
           ssh -i ~/.ssh/kurvenfunk_dev -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
-            "cd ~/www/kurvenfunk && test \"\$(git rev-parse HEAD)\" = '$EXPECTED_COMMIT' && test \"\$(git branch --show-current)\" = develop && test -z \"\$(git status --porcelain)\" && bash infrastructure/scripts/keycloak/configure-transactional-email.sh dev --apply"
+            "cd ~/www/kurvenfunk/dev && test \"\$(git rev-parse HEAD)\" = '$EXPECTED_COMMIT' && test \"\$(git branch --show-current)\" = develop && test -z \"\$(git status --porcelain)\" && bash infrastructure/scripts/keycloak/configure-transactional-email.sh dev --apply"

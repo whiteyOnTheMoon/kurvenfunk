@@ -16,17 +16,17 @@ ENVIRONMENT="$1"
 case "$ENVIRONMENT" in
   staging)
     COMPOSE_PROJECT="kurvenfunk-staging"
-    REPOSITORY="/home/ap/www/kurvenfunk-staging"
+    REPOSITORY="/home/ap/www/kurvenfunk/staging"
     ENV_FILE=".env.staging"
     COMPOSE_OVERRIDE="compose.staging.yml"
-    BACKUP_ROOT="/srv/kurvenfunk/staging/backups/keycloak"
+    BACKUP_ROOT="/home/ap/www/kurvenfunk/data/staging/backups/keycloak"
     ;;
   production)
     COMPOSE_PROJECT="kurvenfunk-prod"
-    REPOSITORY="/home/ap/www/kurvenfunk-production"
+    REPOSITORY="/home/ap/www/kurvenfunk/prod"
     ENV_FILE=".env.prod"
     COMPOSE_OVERRIDE="compose.prod.yml"
-    BACKUP_ROOT="/srv/kurvenfunk/prod/backups/keycloak"
+    BACKUP_ROOT="/home/ap/www/kurvenfunk/data/prod/backups/keycloak"
     ;;
   *)
     usage

@@ -11,7 +11,7 @@ if [[ "$#" -ne 1 || ( "$1" != inspect && "$1" != provision ) ]]; then
   exit 2
 fi
 mode="$1"
-cd /home/ap/www/kurvenfunk || exit 1
+cd /home/ap/www/kurvenfunk/dev || exit 1
 
 if [[ "$(git branch --show-current)" != develop || ! -f .env.dev ]]; then
   echo "ERROR: Requires the DEV develop checkout and .env.dev." >&2

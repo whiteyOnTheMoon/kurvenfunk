@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 set +x
 umask 077
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?SHA required}"
 [[ "${DEV_STORAGE_AUDIT_TARGET:-}" == DEV ]] || { echo 'ERROR: DEV_STORAGE_AUDIT_ONLY'; exit 1; }
 cd "$PROJECT_DIR"

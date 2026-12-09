@@ -2,10 +2,10 @@
 
 set -Eeuo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk-production}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/prod}"
 COMPOSE_PROJECT="kurvenfunk-prod"
 LOCK_FILE="/tmp/kurvenfunk-prod-deploy.lock"
-RELEASE_DIR="/srv/kurvenfunk/prod/releases"
+RELEASE_DIR="/home/ap/www/kurvenfunk/data/prod/releases"
 CURRENT_RELEASE_FILE="$RELEASE_DIR/current"
 PREVIOUS_RELEASE_FILE="$RELEASE_DIR/previous"
 

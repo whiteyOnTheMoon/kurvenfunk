@@ -47,9 +47,9 @@ Compose-Projekte:
 
 Persistente Daten:
 
-- `/srv/kurvenfunk/dev/`
-- `/srv/kurvenfunk/staging/`
-- `/srv/kurvenfunk/prod/`
+- `/home/ap/www/kurvenfunk/data/dev/`
+- `/home/ap/www/kurvenfunk/data/staging/`
+- `/home/ap/www/kurvenfunk/data/prod/`
 
 ## Secret Rotation
 

@@ -5,7 +5,7 @@ set -Eeuo pipefail
 set +x
 umask 077
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/www/kurvenfunk/dev}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?EXPECTED_COMMIT required}"
 MODE="${PHASE021_CLEANUP_MODE:-plan}"
 [[ "$MODE" == plan || "$MODE" == apply ]] || { echo "Invalid mode"; exit 1; }
